@@ -525,18 +525,23 @@ def indirizzo(percorso):
     return f"{DOMINIO}/{pagina}" + (f"#{ancora}" if ancora else "")
 
 
-def testa(titolo, descrizione, percorso, extra=""):
+def testa(titolo, descrizione, percorso, extra="", base=False):
+    """Base (solo la 404, che Netlify mostra a qualunque indirizzo, anche /a/b/c): va prima di ogni indirizzo
+    relativo, se no il foglio di stile parte da /a/b/css/stile.css e la pagina esce senza stile.
+    Le icone portano l'impronta del contenuto come le immagini: i browser tengono le icone in memoria
+    a lungo, e con lo stesso indirizzo continuerebbero a mostrare quella vecchia."""
     url = indirizzo(percorso)
-    return f"""<meta charset="utf-8">
+    base_html = '\n<base href="/">' if base else ""
+    return f"""<meta charset="utf-8">{base_html}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titolo)}</title>
 <meta name="description" content="{e(descrizione)}">
 <link rel="canonical" href="{url}">
 <link rel="preload" href="fonts/etbook-tondo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/stile.css">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="{con_versione('favicon.ico')}" sizes="32x32">
+<link rel="icon" href="{con_versione('favicon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{con_versione('apple-touch-icon.png')}">
 <meta name="theme-color" content="#fffff8">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -692,7 +697,8 @@ PAGINE = {
         titolo="Pagina non trovata, Roberto Barbolini",
         descrizione="Questa pagina non esiste.",
         percorso="404.html",
-        extra='<meta name="robots" content="noindex">\n<base href="/">',
+        extra='<meta name="robots" content="noindex">',
+        base=True,
         segnaposti={},
     ),
 }
@@ -702,7 +708,7 @@ def costruisci():
     for nome, pagina in PAGINE.items():
         modello = (SRC / nome).read_text(encoding="utf-8")
         modello = modello.replace("{{TESTA}}", testa(pagina["titolo"], pagina["descrizione"],
-                                                      pagina["percorso"], pagina["extra"]))
+                                                      pagina["percorso"], pagina["extra"], pagina.get("base", False)))
         modello = modello.replace("{{TESTATA}}", testata(nome)).replace("{{PIEDE}}", piede(pagina.get("modulo", True)))
         for segnaposto, funzione in pagina["segnaposti"].items():
             modello = modello.replace(segnaposto, funzione())
