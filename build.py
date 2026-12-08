@@ -4,13 +4,16 @@
 Legge i modelli in src/ e i dati in dati/, scrive le pagine finite in sito/.
 La cartella sito/ è quella da pubblicare su Netlify.
 
-Uso:  python3 build.py        (serve solo Python 3, nessun pacchetto da installare)
+Uso:  python3 build.py        (serve Python 3; Pillow solo se c'è una copertina caricata dal pannello da preparare)
 
-Per aggiungere un libro: una riga in più in dati/libri.csv, poi di nuovo python3 build.py.
-Per la copertina: la sorgente va in materiali/copertine-sorgenti/<nome>.jpg e il nome nella colonna
-«copertina» (<nome>.jpg); poi python3 immagini.py, che prepara le versioni per il web, e python3 build.py.
+I dati sono quelli che Roberto modifica dal pannello (/admin):
+- dati/libri/<slug>.json: un file per libro; lo slug (il nome del file) è anche l'indirizzo della scheda, libri.html#slug.
+- dati/biografia.json: i paragrafi della biografia, con l'eventuale nota a margine, i premi e le curatele.
+- dati/copertine/: la copertina di ogni libro, come la mostra il pannello.
+Le copertine preparate a mano (immagini.py, alta qualità) stanno in sito/img/copertine; quelle caricate dal pannello
+le prepara questo script in sito/img/caricate. Prima di scrivere le pagine controlla i dati: se qualcosa non va
+si ferma con un messaggio, e su Netlify resta online la versione di prima.
 """
-import csv
 import datetime
 import hashlib
 import html
@@ -46,11 +49,6 @@ def e(testo):
 
 def slug(testo):
     return re.sub(r"[^a-z0-9]+", "-", testo.lower()).strip("-")
-
-
-def leggi_csv(nome):
-    with open(DATI / nome, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f, delimiter=";"))
 
 
 def misure_jpeg(percorso):
@@ -96,11 +94,75 @@ def misure_webp(percorso):
 
 # ---------- Dati ----------
 
-libri = leggi_csv("libri.csv")
-for libro in libri:
-    libro["anno"] = int(libro["anno"])
+# I campi di un libro. Il pannello può non scrivere i campi lasciati vuoti: qui tornano stringhe vuote.
+CAMPI_LIBRO = ("titolo", "sottotitolo", "anno", "in_uscita", "genere", "gruppo", "editore", "nuova_edizione", "isbn",
+               "nota", "presentazione", "link", "copertina", "in_home", "stato_copertina", "fonte_copertina")
+
+
+def leggi_libri():
+    elenco = []
+    for file in sorted((DATI / "libri").glob("*.json")):
+        dati = json.loads(file.read_text(encoding="utf-8"))
+        libro = {campo: dati.get(campo) for campo in CAMPI_LIBRO}
+        for campo in CAMPI_LIBRO:
+            if libro[campo] is None:
+                libro[campo] = False if campo == "in_home" else ""
+            elif isinstance(libro[campo], str):
+                libro[campo] = libro[campo].strip()
+            if isinstance(libro[campo], str):
+                libro[campo] = tipografia(libro[campo])
+        libro["slug"] = file.stem
+        libro["file"] = f"dati/libri/{file.name}"
+        elenco.append(libro)
+    return elenco
+
+
+def tipografia(testo):
+    """L'apostrofo dritto della tastiera diventa quello tipografico, come nel resto del sito («l’esordio»)."""
+    return re.sub(r"(?<=\w)'(?=\w)", "’", testo)
+
+
+def controlla(libri, bio):
+    """I controlli che il pannello non può fare da solo. Se qualcosa non va, niente pagine nuove: su Netlify
+    la pubblicazione si ferma e resta online la versione di prima. I messaggi finiscono nel registro della build."""
+    errori = []
+    for l in libri:
+        dove = l["file"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", l["slug"]):
+            errori.append(f"{dove}: il nome del file deve avere solo lettere minuscole senza accenti, numeri e trattini")
+        for campo in ("titolo", "genere", "editore"):
+            if not l[campo]:
+                errori.append(f"{dove}: manca «{campo}»")
+        if not isinstance(l["anno"], int) or isinstance(l["anno"], bool) or not 1950 <= l["anno"] <= OGGI.year + 5:
+            errori.append(f"{dove}: l'anno dev'essere un numero fra 1950 e {OGGI.year + 5} (ora: {l['anno']!r})")
+        if l["gruppo"] not in GRUPPI:
+            errori.append(f"{dove}: il gruppo dev'essere uno di {', '.join(GRUPPI)} (ora: {l['gruppo']!r})")
+        if l["isbn"] and not re.fullmatch(r"\d{9}[\dX]|\d{13}", re.sub(r"[\s-]", "", l["isbn"])):
+            errori.append(f"{dove}: l'ISBN deve avere 10 o 13 cifre (ora: {l['isbn']!r})")
+        if l["link"] and not re.match(r"https?://", l["link"]):
+            errori.append(f"{dove}: il link deve cominciare con https:// (ora: {l['link']!r})")
+        if l["copertina"] and not (DATI / "copertine" / Path(l["copertina"]).name).exists():
+            errori.append(f"{dove}: la copertina {l['copertina']} non c'è in dati/copertine")
+        if not isinstance(l["in_home"], bool):
+            errori.append(f"{dove}: «in_home» dev'essere vero o falso")
+    if not any(not l["in_uscita"] for l in libri):
+        errori.append("serve almeno un libro già uscito, per le Novità della home")
+    if not bio.get("paragrafi") or any(not (p.get("testo") or "").strip() for p in bio["paragrafi"]):
+        errori.append("dati/biografia.json: ogni paragrafo della biografia deve avere un testo")
+    for c in bio.get("curatele") or []:
+        if not (c.get("titolo") or "").strip() or not (c.get("edizione") or "").strip():
+            errori.append(f"dati/biografia.json: nelle curatele servono titolo ed edizione ({c.get('titolo')!r})")
+    if errori:
+        raise SystemExit("Pagine non aggiornate, da sistemare prima:\n- " + "\n- ".join(errori))
+
+
+libri = leggi_libri()
+BIO = json.loads((DATI / "biografia.json").read_text(encoding="utf-8"), object_hook=lambda d: {
+    k: tipografia(v) if isinstance(v, str) else v for k, v in d.items()})
+BIO["premi"] = [tipografia(p) for p in BIO.get("premi") or [] if isinstance(p, str) and p.strip()]
+controlla(libri, BIO)
 libri.sort(key=lambda l: (-l["anno"], l["titolo"]))
-curatele = leggi_csv("curatele.csv")
+curatele = BIO.get("curatele") or []
 
 
 def didascalia(libro):
@@ -137,11 +199,67 @@ def immagine(percorso_jpg, alt, larghezza, caricamento="lazy", extra="", normale
     return f'<picture><source type="image/webp" srcset="{e(srcset)}" sizes="{larghezza}">{img}</picture>'
 
 
+_CARICATE = {}
+
+
+def prepara_caricata(sorgente, nome):
+    """Le versioni per il web di una copertina caricata dal pannello, in sito/img/caricate (come fa immagini.py
+    per quelle preparate a mano): <nome>-240.webp, <nome>.webp e <nome>.jpg da 480px, in sRGB e senza metadati."""
+    if nome in _CARICATE:
+        return _CARICATE[nome]
+    try:
+        import io
+        from PIL import Image, ImageCms, ImageOps
+    except ImportError:
+        raise SystemExit(f"Per preparare la copertina caricata di {nome} serve Pillow: python3 -m pip install pillow")
+    im = Image.open(sorgente)
+    icc = im.info.get("icc_profile")
+    im = ImageOps.exif_transpose(im).convert("RGB")
+    if icc:
+        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"),
+                                       renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="RGB")
+    im = Image.frombytes("RGB", im.size, im.tobytes())
+
+    def riduci(larghezza):
+        if im.width <= larghezza:
+            return im
+        return im.resize((larghezza, round(im.height * larghezza / im.width)), Image.LANCZOS, reducing_gap=3.0)
+
+    cartella = OUT / "img" / "caricate"
+    cartella.mkdir(parents=True, exist_ok=True)
+    for file, versione, formato, qualita in ((f"{nome}-240.webp", riduci(240), "WEBP", 85),
+                                             (f"{nome}.webp", riduci(480), "WEBP", 78),
+                                             (f"{nome}.jpg", riduci(480), "JPEG", 80)):
+        buf = io.BytesIO()
+        if formato == "WEBP":
+            versione.save(buf, "WEBP", quality=qualita, method=6)
+        else:
+            versione.save(buf, "JPEG", quality=qualita, optimize=True, progressive=True)
+        if not (cartella / file).exists() or (cartella / file).read_bytes() != buf.getvalue():
+            (cartella / file).write_bytes(buf.getvalue())
+    _CARICATE[nome] = f"img/caricate/{nome}.jpg"
+    return _CARICATE[nome]
+
+
+def file_copertina(libro):
+    """Il JPEG della copertina, relativo a sito/, oppure None. Quella preparata a mano in sito/img/copertine vale
+    finché è identica alla copia in dati/copertine (che è quella che il pannello mostra e sostituisce): se Roberto
+    ne carica una nuova, le versioni per il web si fanno da quella."""
+    if not libro["copertina"]:
+        return None
+    nome = Path(libro["copertina"]).name
+    caricata = DATI / "copertine" / nome
+    pronta = OUT / "img" / "copertine" / nome
+    if (pronta.exists() and pronta.with_name(f"{pronta.stem}-240.webp").exists() and pronta.with_suffix(".webp").exists()
+            and pronta.read_bytes() == caricata.read_bytes()):
+        return f"img/copertine/{nome}"
+    return prepara_caricata(caricata, libro["slug"])
+
+
 def copertina(libro, caricamento="lazy", dove="libri"):
-    nome = libro["copertina"]
-    file = OUT / "img" / "copertine" / nome if nome else None
-    if file and file.exists():
-        return immagine(f"img/copertine/{nome}", f"Copertina di {libro['titolo']}", LARGHEZZE[dove], caricamento)
+    percorso = file_copertina(libro)
+    if percorso:
+        return immagine(percorso, f"Copertina di {libro['titolo']}", LARGHEZZE[dove], caricamento)
     lungo = " lungo" if len(libro["titolo"]) > 26 else ""
     return (f'<span class="tela tela-{slug(libro["gruppo"])}{lungo}" aria-hidden="true">'
             f'<span class="tela-titolo">{e(libro["titolo"])}</span>'
@@ -302,9 +420,64 @@ def novita():
 def elenco_curatele():
     righe = []
     for c in curatele:
-        di = f' di {e(c["autore"])}' if c["autore"] else ""
-        righe.append(f'<li><cite>{e(c["titolo"])}</cite>{di}, {e(c["edizione"])}. {e(c["contributo"])}</li>')
+        di = f' di {e(c.get("autore") or "")}' if c.get("autore") else ""
+        righe.append(f'<li><cite>{e(c["titolo"])}</cite>{di}, {e(c["edizione"])}. {e(c.get("contributo") or "")}</li>')
     return '<ul class="elenco">\n' + "\n".join(righe) + "\n</ul>"
+
+
+def in_linea(testo):
+    """Il testo scritto nel pannello, in HTML. *Titolo* (o _Titolo_) va in corsivo come i titoli delle opere (<cite>),
+    **parola** in neretto, [testo](https://…) diventa un link. Le parole col trattino («QN-Quotidiano») non vanno
+    a capo a metà. Un segno preceduto dalla barra rovesciata (\\*) resta com'è."""
+    protetti = []
+
+    def proteggi(m):
+        protetti.append(m.group(1))
+        return f"\ue000{len(protetti) - 1}\ue001"
+
+    testo = re.sub(r"\\([\\`*_{}\[\]()#+\-.!&<>~|])", proteggi, testo)
+
+    def semplice(t):
+        t = html.escape(t, quote=False)
+        t = re.sub(r"(?<![\w-])(\w+(?:-\w+)+)(?![\w-])", r'<span class="unito">\1</span>', t)
+        t = re.sub(r"\*\*(?!\s)(.+?)(?<!\s)\*\*", r"<strong>\1</strong>", t)
+        t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<cite>\1</cite>", t)
+        return re.sub(r"(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)", r"<cite>\1</cite>", t)
+
+    pezzi = []
+    for pezzo in re.split(r"(\[[^\]]+\]\([^)\s]+\))", testo):
+        link = re.fullmatch(r"\[([^\]]+)\]\(([^)\s]+)\)", pezzo)
+        pezzi.append(f'<a href="{e(link.group(2))}">{semplice(link.group(1))}</a>' if link else semplice(pezzo))
+    return re.sub("\ue000(\\d+)\ue001", lambda m: html.escape(protetti[int(m.group(1))], quote=False), "".join(pezzi))
+
+
+def senza_segni(testo):
+    """Lo stesso testo senza i segni del corsivo e dei link (per i dati strutturati, che non vogliono HTML)."""
+    testo = re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", testo)
+    return re.sub(r"\\(.)|\*|(?<!\w)_|_(?!\w)", lambda m: m.group(1) or "", testo)
+
+
+def bio():
+    """I paragrafi della biografia (dati/biografia.json). Un paragrafo con la nota a margine va in un blocco
+    con-nota, come in Tufte: il paragrafo a sinistra, la nota nel margine alla sua altezza."""
+    def riga(testo):
+        return re.sub(r"[ \t\r\n]+", " ", testo.strip())
+
+    blocchi = []
+    for voce_bio in BIO["paragrafi"]:
+        paragrafi = ["<p>" + in_linea(riga(p)) + "</p>"
+                     for p in re.split(r"\n\s*\n", voce_bio["testo"].strip()) if p.strip()]
+        nota = riga(voce_bio.get("nota") or "")
+        if nota:
+            blocchi.append('<div class="con-nota">\n' + "\n".join(paragrafi) +
+                           f'\n<aside class="nota-margine">{in_linea(nota)}</aside>\n</div>')
+        else:
+            blocchi.append("\n".join(paragrafi))
+    return "\n\n".join(blocchi)
+
+
+def elenco_premi():
+    return '<ul class="elenco">\n' + "\n".join(f"<li>{in_linea(p)}</li>" for p in BIO["premi"]) + "\n</ul>"
 
 
 # ---------- Parti comuni ----------
@@ -425,11 +598,8 @@ def libro_jsonld(l):
     return dati
 
 
-PREMI = [
-    "Premio Dessì per la narrativa, 1992, con La strada fantasma",
-    "Premio Guareschi e Premio Parco Majella, 2021, con Il maiale e lo sciamano",
-    "Premio Res Aulica, 2024, con Breve brevissimo",
-]
+# Per i dati strutturati (schema.org) i premi vinti: le finali restano solo nella pagina.
+PREMI = [senza_segni(p).rstrip(".") for p in BIO["premi"] if not p.startswith("Finalista")]
 
 PAGINE = {
     "index.html": dict(
@@ -462,7 +632,7 @@ PAGINE = {
         descrizione="Roberto Barbolini, nato a Formigine nel 1951: giornalista, critico teatrale, scrittore e saggista.",
         percorso="biografia.html",
         extra=jsonld({**PERSONA, "award": PREMI}),
-        segnaposti={"{{CURATELE}}": elenco_curatele},
+        segnaposti={"{{BIO}}": bio, "{{PREMI}}": elenco_premi, "{{CURATELE}}": elenco_curatele},
         a_capo=True,
     ),
     "privacy.html": dict(
@@ -518,7 +688,9 @@ def costruisci():
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{voci}\n</urlset>\n', encoding="utf-8")
     # File di servizio per Netlify: durata della cache e, in anteprima, il divieto di indicizzare
     testate = ("/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
-               "/img/*\n  Cache-Control: public, max-age=604800\n")
+               "/img/*\n  Cache-Control: public, max-age=604800\n"
+               "# Il pannello di Roberto: mai nei motori di ricerca, e sempre la versione aggiornata\n"
+               "/admin/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-cache\n")
     if ANTEPRIMA:
         testate += ("# Anteprima: i motori di ricerca restano fuori. Sparisce con ANTEPRIMA = False in build.py\n"
                     "/*\n  X-Robots-Tag: noindex\n")

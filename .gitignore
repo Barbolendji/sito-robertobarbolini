@@ -4,16 +4,18 @@
 !/.gitignore
 !/README.md
 !/netlify.toml
+!/requirements.txt
 !/build.py
 !/dati/
 !/src/
 !/sito/
 
-# Pagine generate da build.py: Netlify le rifà a ogni pubblicazione.
+# Generati da build.py (pagine e copertine caricate dal pannello): Netlify li rifà a ogni pubblicazione.
 /sito/*.html
 /sito/_headers
 /sito/robots.txt
 /sito/sitemap.xml
+/sito/img/caricate/
 
 __pycache__/
 .DS_Store

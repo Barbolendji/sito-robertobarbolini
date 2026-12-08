@@ -1,0 +1,185 @@
+# Pannello del sito di Roberto Barbolini (Decap CMS 3.11.0, copia fissa in admin/decap).
+# Ogni salvataggio diventa un commit nel repository GitHub; Netlify rifà il sito da solo.
+# L'accesso passa da DecapBridge: identity_url e gateway_url vengono dal loro pannello (sito «roberto-barbolini»).
+backend:
+  name: git-gateway
+  repo: Barbolendji/sito-robertobarbolini
+  branch: main
+  identity_url: https://auth.decapbridge.com/sites/DA-COMPILARE
+  gateway_url: https://gateway.decapbridge.com
+  commit_messages:
+    create: "Nuovo libro: {{slug}}"
+    update: "Modifica: {{slug}}"
+    delete: "Tolto: {{slug}}"
+    uploadMedia: "Nuova immagine: {{path}}"
+    deleteMedia: "Tolta immagine: {{path}}"
+
+# Solo per le prove sul computer (indirizzo localhost): il pannello scrive nei file della cartella.
+local_backend: true
+
+locale: it
+site_url: https://roberto-barbolini.netlify.app
+display_url: https://roberto-barbolini.netlify.app
+logo_url: /favicon.svg
+show_preview_links: false
+editor:
+  preview: false
+
+# Le immagini caricate (le copertine) vanno in dati/copertine. Le versioni per il web le prepara build.py.
+media_folder: dati/copertine
+public_folder: copertine
+
+# Il nome del file di un libro nuovo viene dal titolo: minuscole, senza accenti, parole unite dal trattino.
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: libri
+    label: Libri
+    label_singular: libro
+    description: "Un libro per scheda. Dopo «Pubblica ora» il sito si aggiorna da solo in un paio di minuti."
+    folder: dati/libri
+    extension: json
+    format: json
+    create: true
+    delete: false
+    identifier_field: titolo
+    slug: "{{titolo}}"
+    summary: "{{titolo}} ({{anno}})"
+    sortable_fields: ["anno", "titolo"]
+    fields:
+      - label: Titolo
+        name: titolo
+        widget: string
+      - label: Sottotitolo
+        name: sottotitolo
+        widget: string
+        required: false
+      - label: Anno
+        name: anno
+        widget: number
+        value_type: int
+        min: 1950
+        max: 2031
+        hint: "L'anno di uscita. Se il libro deve ancora uscire, l'anno previsto."
+      - label: In uscita
+        name: in_uscita
+        widget: string
+        required: false
+        hint: "Solo se il libro non è ancora uscito: quando esce, per esempio «marzo 2027». Quando esce, cancellate questo campo."
+      - label: Genere
+        name: genere
+        widget: string
+        hint: "Come compare nella scheda: Romanzo, Racconti, Saggi, Teatro…"
+      - label: Sezione
+        name: gruppo
+        widget: select
+        options: ["Narrativa", "Racconti", "Saggi", "Teatro e satira"]
+        hint: "Il gruppo in cui compare nell'elenco dei libri."
+      - label: Editore
+        name: editore
+        widget: string
+      - label: Nuova edizione
+        name: nuova_edizione
+        widget: string
+        required: false
+        hint: "Se c'è una ristampa: editore e anno, per esempio «Bibliotheka, 2025»."
+      - label: ISBN
+        name: isbn
+        widget: string
+        required: false
+        pattern: ['^[0-9Xx \-]{10,17}$', "Solo le cifre dell'ISBN: 10 o 13."]
+      - label: Nota
+        name: nota
+        widget: text
+        required: false
+        hint: "Qualche riga sul libro, in terza persona: compare nella scheda."
+      - label: Presentazione
+        name: presentazione
+        widget: text
+        required: false
+        hint: "Una frase vostra sul libro, in prima persona: compare nella scheda e, per l'ultimo libro uscito, nella pagina iniziale."
+      - label: Link alla scheda
+        name: link
+        widget: string
+        required: false
+        pattern: ['^https?://', "L'indirizzo deve cominciare con https://"]
+        hint: "La pagina del libro sul sito dell'editore o di una libreria."
+      - label: Copertina
+        name: copertina
+        widget: image
+        required: false
+        choose_url: false
+        hint: "Una foto della copertina, dritta e ben illuminata. Il pannello la gira e la riduce da solo."
+      - label: Nella pagina iniziale
+        name: in_home
+        widget: boolean
+        default: false
+        hint: "Mostra il libro nell'elenco «Dal catalogo» della pagina iniziale (meglio non più di cinque)."
+      - {name: stato_copertina, widget: hidden, required: false}
+      - {name: fonte_copertina, widget: hidden, required: false}
+
+  - name: pagine
+    label: Biografia
+    description: "La biografia, i premi e le curatele."
+    delete: false
+    editor:
+      preview: false
+    files:
+      - name: biografia
+        label: Biografia
+        file: dati/biografia.json
+        format: json
+        fields:
+          - label: Paragrafi della biografia
+            name: paragrafi
+            widget: list
+            label_singular: paragrafo
+            collapsed: true
+            summary: "{{fields.testo}}"
+            hint: "Il corsivo (per i titoli dei libri) si mette col pulsante I."
+            fields:
+              - label: Testo
+                name: testo
+                widget: markdown
+                minimal: true
+                modes: ["rich_text"]
+                buttons: ["italic", "link"]
+                editor_components: []
+              - label: Nota a margine
+                name: nota
+                widget: markdown
+                required: false
+                minimal: true
+                modes: ["rich_text"]
+                buttons: ["italic", "link"]
+                editor_components: []
+                hint: "Facoltativa: compare nel margine, accanto al paragrafo."
+          - label: Premi
+            name: premi
+            widget: list
+            label_singular: premio
+            collapsed: false
+            hint: "I premi vinti compaiono anche nei dati per i motori di ricerca; quelli che cominciano con «Finalista» solo nella pagina."
+            field:
+              label: Premio
+              name: premio
+              widget: markdown
+              minimal: true
+              modes: ["rich_text"]
+              buttons: ["italic"]
+              editor_components: []
+          - label: Curatele e traduzioni
+            name: curatele
+            widget: list
+            label_singular: curatela
+            collapsed: true
+            summary: "{{fields.titolo}}"
+            fields:
+              - {label: Titolo, name: titolo, widget: string}
+              - {label: Autore, name: autore, widget: string, required: false}
+              - {label: Edizione, name: edizione, widget: string, hint: "Editore e anno, come deve comparire: «Garzanti, 2021»."}
+              - {label: Anno, name: anno, widget: number, value_type: int, min: 1950, max: 2031}
+              - {label: Il vostro contributo, name: contributo, widget: string, required: false, hint: "Per esempio «Introduzione.» o «Traduzione e cura.»"}

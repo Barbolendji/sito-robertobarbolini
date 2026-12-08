@@ -1,0 +1,2 @@
+# Serve a build.py solo per preparare le copertine caricate dal pannello.
+pillow==13.0.0
