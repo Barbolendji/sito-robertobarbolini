@@ -1,18 +1,30 @@
 # Pannello del sito di Roberto Barbolini (Decap CMS 3.11.0, copia fissa in admin/decap).
 # Ogni salvataggio diventa un commit nel repository GitHub; Netlify rifà il sito da solo.
-# L'accesso passa da DecapBridge: identity_url e gateway_url vengono dal loro pannello (sito «roberto-barbolini»).
+# L'accesso passa da DecapBridge (sito «Sito di Roberto Barbolini»): si entra con Google, Microsoft o una password.
+# Gli indirizzi qui sotto vengono dal loro pannello, scheda Install del sito.
 backend:
   name: git-gateway
   repo: Barbolendji/sito-robertobarbolini
   branch: main
-  identity_url: https://auth.decapbridge.com/sites/DA-COMPILARE
+  auth_type: pkce
+  base_url: https://auth.decapbridge.com
+  auth_endpoint: /sites/18444958-9c61-4480-9162-4f0350f3bde8/pkce
+  auth_token_endpoint: /sites/18444958-9c61-4480-9162-4f0350f3bde8/token
   gateway_url: https://gateway.decapbridge.com
+  # Senza nomi né email: nel repository, che è pubblico, i salvataggi risultano dell'account di Diego.
   commit_messages:
     create: "Nuovo libro: {{slug}}"
     update: "Modifica: {{slug}}"
     delete: "Tolto: {{slug}}"
     uploadMedia: "Nuova immagine: {{path}}"
     deleteMedia: "Tolta immagine: {{path}}"
+
+# Nome, email e foto di chi entra, per il menu in alto a destra del pannello.
+auth:
+  email_claim: email
+  first_name_claim: first_name
+  last_name_claim: last_name
+  avatar_url_claim: avatar_url
 
 # Solo per le prove sul computer (indirizzo localhost): il pannello scrive nei file della cartella.
 local_backend: true
