@@ -32,7 +32,7 @@ local_backend: true
 locale: it
 site_url: https://roberto-barbolini.netlify.app
 display_url: https://roberto-barbolini.netlify.app
-logo_url: /favicon.svg
+logo_url: /admin/logo.svg
 show_preview_links: false
 editor:
   preview: false
