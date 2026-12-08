@@ -30,8 +30,8 @@ auth:
 local_backend: true
 
 locale: it
-site_url: https://roberto-barbolini.netlify.app
-display_url: https://roberto-barbolini.netlify.app
+site_url: https://www.robertobarbolini.it
+display_url: https://www.robertobarbolini.it
 logo_url: /favicon.svg
 show_preview_links: false
 editor:

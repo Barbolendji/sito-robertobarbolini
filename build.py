@@ -30,7 +30,7 @@ OUT = RADICE / "sito"
 # Anteprima: l'indirizzo di prova di Netlify, nascosto ai motori di ricerca (serve a farlo vedere a Roberto).
 # Lancio: ANTEPRIMA = False, poi python3 build.py e si ripubblica. Indirizzi, anteprima di condivisione,
 # sitemap e robots passano al dominio vero e il sito torna visibile ai motori di ricerca.
-ANTEPRIMA = True
+ANTEPRIMA = False
 DOMINIO = "https://roberto-barbolini.netlify.app" if ANTEPRIMA else "https://www.robertobarbolini.it"
 EMAIL = "barbobis@gmail.com"
 # Oggetto della mail che Netlify manda per ogni messaggio del modulo. Il numero del messaggio lo tiene diverso
@@ -517,8 +517,16 @@ def jsonld(dati):
     return f'<script type="application/ld+json">\n{testo}\n</script>'
 
 
+def indirizzo(percorso):
+    """L'indirizzo pubblico di una pagina. Netlify serve le pagine senza «.html» (Pretty URLs) e riscrive così
+    anche i link interni: canonical, sitemap e dati strutturati usano gli stessi indirizzi."""
+    pagina, _, ancora = percorso.partition("#")
+    pagina = "" if pagina == "index.html" else pagina.removesuffix(".html")
+    return f"{DOMINIO}/{pagina}" + (f"#{ancora}" if ancora else "")
+
+
 def testa(titolo, descrizione, percorso, extra=""):
-    url = f"{DOMINIO}/{percorso}"
+    url = indirizzo(percorso)
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titolo)}</title>
@@ -608,7 +616,7 @@ def piede(con_modulo=True):
 def libro_jsonld(l):
     dati = {"@type": "Book", "name": l["titolo"], "author": {"@type": "Person", "name": "Roberto Barbolini"},
             "datePublished": str(l["anno"]), "publisher": {"@type": "Organization", "name": l["editore"]},
-            "url": f"{DOMINIO}/libri.html#{l['slug']}"}
+            "url": indirizzo(f"libri.html#{l['slug']}")}
     if l["sottotitolo"]:
         dati["alternativeHeadline"] = l["sottotitolo"]
     if l["isbn"]:
@@ -711,7 +719,7 @@ def costruisci():
         (OUT / nome).write_text(modello, encoding="utf-8")
 
     pubbliche = ["", "libri.html", "biografia.html"]
-    voci = "\n".join(f"<url><loc>{DOMINIO}/{p}</loc><lastmod>{OGGI.isoformat()}</lastmod></url>" for p in pubbliche)
+    voci = "\n".join(f"<url><loc>{indirizzo(p)}</loc><lastmod>{OGGI.isoformat()}</lastmod></url>" for p in pubbliche)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{voci}\n</urlset>\n', encoding="utf-8")
