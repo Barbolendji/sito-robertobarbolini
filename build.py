@@ -225,13 +225,18 @@ def prepara_caricata(sorgente, nome):
         from PIL import Image, ImageCms, ImageOps
     except ImportError:
         raise SystemExit(f"Per preparare la copertina caricata di {nome} serve Pillow: python3 -m pip install pillow")
-    im = Image.open(sorgente)
-    icc = im.info.get("icc_profile")
-    im = ImageOps.exif_transpose(im).convert("RGB")
-    if icc:
-        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"),
-                                       renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="RGB")
-    im = Image.frombytes("RGB", im.size, im.tobytes())
+    try:
+        im = Image.open(sorgente)
+        icc = im.info.get("icc_profile")
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        if icc:
+            im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"),
+                                           renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC, outputMode="RGB")
+        im = Image.frombytes("RGB", im.size, im.tobytes())
+    except Exception as errore:  # foto illeggibile: il libro resta con la copertina in tela, il sito si aggiorna lo stesso
+        AVVISI.append(f"la copertina caricata per {nome} ({sorgente.name}) non si apre, resta quella in tela: {errore}")
+        _CARICATE[nome] = None
+        return None
 
     def riduci(larghezza):
         if im.width <= larghezza:

@@ -1,0 +1,24 @@
+# A ogni salvataggio su main (anche dal pannello) rifà le pagine come Netlify.
+# Se build.py si ferma, il sito resta alla versione di prima e GitHub manda un'email a chi ha salvato
+# (per i salvataggi dal pannello: l'account di Diego). Il motivo è in fondo al registro del controllo.
+name: Controllo del sito
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: pip install -r requirements.txt
+      - run: python3 build.py

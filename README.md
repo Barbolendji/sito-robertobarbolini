@@ -13,3 +13,5 @@ in questo repository, e Netlify rifà il sito da solo.
 
 Le pagine HTML le genera `build.py`: `python3 build.py`. Serve Python 3; Pillow (`requirements.txt`) solo
 per preparare le copertine caricate dal pannello. Su Netlify succede da sé, come indicato in `netlify.toml`.
+Lo stesso controllo gira su GitHub a ogni salvataggio (`.github/workflows/controllo.yml`): se non passa,
+GitHub lo segnala per email.

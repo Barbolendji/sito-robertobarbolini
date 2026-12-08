@@ -1,7 +1,8 @@
-# Nel repository va solo quello che serve a Netlify per costruire il sito.
+# Nel repository va solo quello che serve a Netlify per costruire il sito (e il controllo di GitHub).
 # Appunti, materiali e strumenti di lavoro restano sul computer.
 /*
 !/.gitignore
+!/.github/
 !/README.md
 !/netlify.toml
 !/requirements.txt
