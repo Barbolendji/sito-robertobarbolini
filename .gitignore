@@ -1,0 +1,19 @@
+# Nel repository va solo quello che serve a Netlify per costruire il sito.
+# Appunti, materiali e strumenti di lavoro restano sul computer.
+/*
+!/.gitignore
+!/README.md
+!/netlify.toml
+!/build.py
+!/dati/
+!/src/
+!/sito/
+
+# Pagine generate da build.py: Netlify le rifà a ogni pubblicazione.
+/sito/*.html
+/sito/_headers
+/sito/robots.txt
+/sito/sitemap.xml
+
+__pycache__/
+.DS_Store

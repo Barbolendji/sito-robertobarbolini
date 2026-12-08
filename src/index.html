@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+{{TESTA}}
+</head>
+<body class="home">
+<a class="salta" href="#contenuto">Vai al contenuto</a>
+{{TESTATA}}
+<main id="contenuto" class="pagina">
+
+<section class="frontespizio" aria-labelledby="motto">
+<div class="motto-cella">
+<h1 class="motto" id="motto">
+<span class="motto-riga">Scrivo</span>
+<span class="motto-riga">racconti brevi</span>
+<span class="segno-inserimento" aria-hidden="true"><svg viewBox="0 0 24 28" focusable="false"><path pathLength="1" d="M2.4 26.4C5.3 19.4 8.7 10.1 11.5 2.6C11.9 1.5 12.7 1.5 13.1 2.6C15.9 9.9 18.8 18.1 21.9 25.6"/></svg></span>
+<!-- PROVVISORIO: quando arriva la scansione della scrittura di Roberto (su due righe: «e provo» / «a farvi ridere»), sostituire lo span qui sotto con
+     <img class="nota-scansione" src="img/nota-a-mano.png" width="…" height="…" alt="e provo a farvi ridere">
+     (PNG con fondo trasparente, largo il doppio di come appare; width e height sono le misure del file) -->
+<span class="nota-a-mano"><span class="nota-riga">e provo</span> <span class="nota-riga">a farvi ridere</span></span>
+</h1>
+</div>
+<div class="ritratto-blocco">
+<figure class="ritratto">
+{{RITRATTO}}
+</figure>
+<figure class="citazione-ritratto">
+<blockquote><p>«un Fellini della scrittura»</p></blockquote>
+<figcaption>–&nbsp;Cesare Garboli, critico letterario</figcaption>
+</figure>
+</div>
+</section>
+
+{{NOVITA}}
+
+<section class="sezione catalogo" aria-labelledby="titolo-catalogo">
+<h2 id="titolo-catalogo">Dal catalogo</h2>
+{{INDICE_HOME}}
+</section>
+
+
+</main>
+{{PIEDE}}
+<script src="js/sito.js" defer></script>
+</body>
+</html>

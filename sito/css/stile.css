@@ -1,0 +1,1750 @@
+/* Roberto Barbolini, sito d'autore.
+   Carta e inchiostro alla maniera di Tufte CSS, in ET Book.
+   Il blu è soltanto la penna dell'autore: la nota a mano e i segni a margine. */
+
+@font-face {
+  font-family: "ET Book";
+  src: url("../fonts/etbook-tondo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ET Book";
+  src: url("../fonts/etbook-corsivo.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* PROVVISORIO: grafia di prova finché non arriva la scansione della scrittura di Roberto */
+@font-face {
+  font-family: "Mano provvisoria";
+  src: url("../fonts/provvisorio-mano.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --carta: #fffff8;
+  --inchiostro: #1b1a17;
+  --grafite: #6b665d;
+  --puntini: #b3ad9f;
+  --penna: #2245a8;
+  --filetto: #8f897d; /* bordo dei campi del modulo: 3,5:1 sulla carta, il minimo per vederli è 3:1 */
+
+  /* Scala di Tufte CSS: 1.1, 1.4, 1.7, 2.2, 3.2 rem, più le misure da titolo */
+  --t-nota: 1.1rem;
+  --t-testo: 1.4rem;
+  --t-h3: 1.7rem;
+  --t-h2: 2.2rem;
+  --t-h1: 3.2rem;
+  --t-indice: clamp(1.9rem, 3.3vw, 3.2rem); /* mai più grande del titolo della pagina */
+  --riga: 2rem;
+  --stacco: 6.9rem; /* spazio tra le sezioni della home: circa 120px dall'ultimo segno d'inchiostro */
+
+}
+
+html {
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 2rem;
+}
+
+@media (min-width: 1500px) {
+  html { font-size: 16px; }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--carta);
+  color: var(--inchiostro);
+  font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: var(--t-testo);
+  line-height: var(--riga);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(27 26 23 / 0.12);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+figure img {
+  display: block;
+}
+
+/* <picture> sceglie solo il file: per l'impaginazione conta l'<img> */
+picture {
+  display: contents;
+}
+
+cite {
+  font-style: italic;
+}
+
+/* ---------- Griglia: colonna di testo e colonna dei margini, al centro della pagina ---------- */
+
+.pagina {
+  display: grid;
+  /* ai lati almeno 2.5rem: tra 900 e 1100px la pagina non arriva ai bordi dello schermo */
+  grid-template-columns:
+    [pieno-start] minmax(2.5rem, 1fr)
+    [testo-start] minmax(0, 44rem)
+    [testo-end] minmax(1.5rem, 5rem)
+    [margine-start] minmax(0, 20rem)
+    [margine-end] minmax(2.5rem, 1fr)
+    [pieno-end];
+}
+
+.pagina > * {
+  grid-column: testo;
+}
+
+/* Tra 900 e 1110px le tre colonne si stringono insieme, nelle proporzioni di sempre (44 : 5 : 20).
+   Lasciate a sé cederebbe solo il testo: a 900px, 450px di testo accanto a 300 di margine,
+   col ritratto più largo che alto e la presentazione su otto righe. */
+@media (min-width: 900px) and (max-width: 1109px) {
+  .pagina {
+    grid-template-columns:
+      [pieno-start] 2.5rem
+      [testo-start] minmax(0, 44fr)
+      [testo-end] minmax(0, 5fr)
+      [margine-start] minmax(0, 20fr)
+      [margine-end] 2.5rem
+      [pieno-end];
+  }
+}
+
+@media (max-width: 899px) {
+  .pagina {
+    grid-template-columns:
+      [pieno-start] minmax(1.25rem, 1fr)
+      [testo-start margine-start] minmax(0, 40rem)
+      [testo-end margine-end] minmax(1.25rem, 1fr)
+      [pieno-end];
+  }
+}
+
+/* ---------- Testi ---------- */
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-h1);
+  margin: 4.5rem 0 1.2rem;
+}
+
+h2 {
+  font-size: var(--t-h2);
+  font-style: italic;
+  margin: 4rem 0 1.6rem;
+}
+
+p {
+  margin: 0 0 1.4rem;
+  text-wrap: pretty;
+}
+
+.sottotitolo {
+  font-size: var(--t-h3);
+  font-style: italic;
+  line-height: 1.25;
+  margin: 0 0 2.6rem;
+}
+
+/* Un solo filetto per tutti i link di testo: 1px color puntini, che si interrompe attorno alle code
+   delle lettere e delle cifre; al passaggio diventa inchiostro. */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: min(0.1em, 3px);
+  text-decoration-skip-ink: auto;
+  text-decoration-color: var(--puntini);
+  transition: text-decoration-color 0.2s;
+}
+
+a:hover {
+  text-decoration-color: var(--inchiostro);
+}
+
+:focus-visible {
+  outline: 2px solid var(--inchiostro);
+  outline-offset: 3px;
+}
+
+.salta {
+  position: absolute;
+  left: -100vw;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.4rem 1rem;
+  background: var(--carta);
+}
+
+.salta:focus {
+  left: 1rem;
+}
+
+/* Sottolineatura d'interfaccia: un filetto d'inchiostro da 1px che si traccia da sinistra,
+   riga per riga. Il blu resta solo alla penna dell'autore. */
+.segno {
+  background-image: linear-gradient(var(--inchiostro), var(--inchiostro));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.19em);
+  background-size: 0% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.45s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+/* ---------- Testata e piede ---------- */
+
+.testata {
+  padding-top: 2.4rem;
+  align-items: baseline;
+}
+
+.firma {
+  grid-column: testo;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75em;
+  margin: 0;
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.firma a {
+  text-decoration: none;
+}
+
+.qualifica {
+  font-size: var(--t-testo);
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--grafite);
+}
+
+.testata nav {
+  grid-column: margine;
+  justify-self: end;
+  display: flex;
+  gap: 0 1.8rem;
+}
+
+.testata nav a {
+  text-decoration: none;
+}
+
+.testata nav a:hover .segno,
+.testata nav a:focus-visible .segno,
+.testata nav a[aria-current="page"] .segno {
+  background-size: 100% 1px;
+}
+
+@media (max-width: 899px) {
+  .testata nav {
+    justify-self: start;
+    margin-top: 0.8rem;
+  }
+
+  /* sul telefono la qualifica va a capo, subito sotto il nome */
+  .qualifica {
+    flex-basis: 100%;
+    font-size: var(--t-nota);
+    line-height: 1.45;
+  }
+}
+
+.piede {
+  margin-top: 7rem;
+  padding-bottom: 6.5rem;
+}
+
+.piede h2 {
+  margin: 0 0 1.67rem;
+}
+
+.colofone {
+  margin-top: 4.8rem;
+}
+
+@media (max-width: 899px) {
+  .colofone {
+    margin-top: 0.6rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .piede > h2 {
+    grid-row: 1;
+  }
+
+  /* la frase dei contatti e il colofone si allineano sulla prima riga; col modulo (.scrivimi) il colofone scende
+     in fondo, con l'ultima riga sulla nota della privacy: si legge e si tabula nello stesso ordine del telefono */
+  .piede > p,
+  .piede > .scrivimi {
+    grid-row: 2;
+    align-self: baseline;
+  }
+
+  .piede > .scrivimi + .colofone {
+    align-self: end;
+  }
+
+  /* con questa interlinea le tre righe del colofone vanno dalla linea di base del pulsante a quella della nota:
+     prima e ultima riga allineate, non solo l'ultima */
+  .piede > .scrivimi + .colofone .minore {
+    line-height: 1.45;
+  }
+
+  .colofone {
+    grid-column: margine;
+    grid-row: 2;
+    align-self: baseline;
+    margin-top: 0;
+  }
+}
+
+.piede .minore {
+  font-size: var(--t-nota);
+  line-height: 1.6;
+  color: var(--grafite);
+  margin: 0;
+}
+
+/* ---------- Modulo dei contatti ----------
+   Una lettera, non un modulo d'ufficio: le stesse lettere della pagina, filetti sottili, nessun colore nuovo.
+   Si scrive in ET Book a misura di testo (21px): niente zoom automatico su iPhone. */
+
+.scrivimi > p {
+  margin: 0;
+}
+
+/* una colonna a ogni misura: affiancati, nome ed email mostravano 33 caratteri, e gli indirizzi
+   di biblioteche e comuni sono più lunghi. Dalla frase al modulo 50px, lo stacco fra due blocchi. */
+.modulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 2.8rem;
+}
+
+.modulo p {
+  margin: 0;
+}
+
+.modulo [hidden] {
+  display: none;
+}
+
+/* etichette e avvisi a misura di testo: sono le parole da leggere per finire, non note a margine */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.campo label {
+  font-size: var(--t-testo);
+  line-height: 1.4;
+  color: var(--grafite);
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  line-height: 1.45;
+  color: var(--inchiostro);
+  background: var(--carta);
+  border: 1px solid var(--filetto);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s;
+}
+
+.campo textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+/* dove il browser lo sa fare, il riquadro del messaggio cresce col testo: niente maniglia da trascinare */
+@supports (field-sizing: content) {
+  .campo textarea {
+    field-sizing: content;
+    min-height: 13rem;
+    resize: none;
+  }
+}
+
+@media (hover: hover) {
+  .campo input:hover,
+  .campo textarea:hover {
+    border-color: var(--grafite);
+  }
+}
+
+/* Compilazione automatica: Chrome e Safari tingono i campi di azzurro o giallo, Firefox con un filtro.
+   Qui restano carta e inchiostro. L'ombra interna è un riempimento color carta, non si vede come ombra. */
+.campo input:-webkit-autofill,
+.campo input:-webkit-autofill:hover,
+.campo input:-webkit-autofill:focus {
+  -webkit-box-shadow: inset 0 0 0 100px var(--carta);
+  box-shadow: inset 0 0 0 100px var(--carta);
+  -webkit-text-fill-color: var(--inchiostro);
+  caret-color: var(--inchiostro);
+}
+
+.campo input:autofill {
+  filter: none;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+  border-color: var(--inchiostro);
+}
+
+.campo input:focus-visible,
+.campo textarea:focus-visible {
+  outline: 1px solid var(--inchiostro);
+  outline-offset: 0;
+}
+
+/* Campo sbagliato: la nuvoletta del browser sparisce dopo pochi secondi e parla la sua lingua. Qui l'avviso resta
+   sotto il campo, in italiano, in corsivo d'inchiostro: nessun colore nuovo. Mai a pagina appena aperta.
+   - Con JavaScript (html.js): gli avvisi compaiono al primo invio, tutti insieme, poi si aggiornano mentre si scrive.
+     Li accende la classe .errato sul campo, messa da js/sito.js insieme ad aria-invalid: niente :has(), che i browser
+     di qualche anno fa non conoscono (e in quei browser la nuvoletta è spenta). Non all'uscita dal campo: l'avviso spingerebbe giù il pulsante sotto il cursore
+     e il clic su «Invia» andrebbe a vuoto. La nuvoletta del browser non compare (novalidate): avrebbe coperto
+     l'avviso dicendo la stessa cosa. Il cursore va al primo campo sbagliato, che legge il suo avviso.
+   - Senza JavaScript: :user-invalid, dopo un tentativo d'invio o dopo aver lasciato un campo sbagliato. */
+.campo .manca {
+  display: none;
+  font-size: var(--t-testo);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--inchiostro);
+}
+
+.campo.errato .manca {
+  display: block;
+}
+
+.campo.errato label {
+  color: var(--inchiostro);
+}
+
+.campo.errato input,
+.campo.errato textarea {
+  border-color: var(--inchiostro);
+}
+
+/* senza JavaScript: una regola per selettore, così un browser che non conosce :user-invalid o :has()
+   scarta solo quella e non le altre */
+html:not(.js) .campo:has(:user-invalid) .manca {
+  display: block;
+}
+
+html:not(.js) .campo:has(:user-invalid) label {
+  color: var(--inchiostro);
+}
+
+html:not(.js) .campo input:user-invalid {
+  border-color: var(--inchiostro);
+}
+
+html:not(.js) .campo textarea:user-invalid {
+  border-color: var(--inchiostro);
+}
+
+.invio button {
+  -webkit-tap-highlight-color: transparent;
+  min-width: 12.8rem; /* non si restringe quando diventa «Invio in corso…» */
+  margin: 0.3rem 0 0;
+  padding: 0.5rem 1.4rem 0.55rem;
+  font: inherit;
+  line-height: 1.4;
+  color: var(--inchiostro);
+  background: transparent;
+  border: 1px solid var(--inchiostro);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* il riempimento d'inchiostro al passaggio solo col mouse: sul tocco resterebbe acceso dopo il tap.
+   Alla pressione si riempie ovunque, così si vede che il pulsante ha preso il comando. */
+@media (hover: hover) {
+  .invio button:enabled:hover {
+    background: var(--inchiostro);
+    color: var(--carta);
+  }
+}
+
+.invio button:enabled:active {
+  background: var(--inchiostro);
+  color: var(--carta);
+}
+
+/* durante l'invio (js/sito.js): «Invio in corso…» in grafite, così non si preme due volte */
+.invio button:disabled {
+  cursor: progress;
+  color: var(--grafite);
+  border-color: var(--grafite);
+}
+
+/* la nota è la postilla del pulsante: gli sta sotto a 18px, non a un blocco di distanza */
+.modulo .modulo-nota {
+  margin-top: -0.6rem;
+  font-size: var(--t-nota);
+  line-height: 1.5;
+  color: var(--grafite);
+}
+
+@media (max-width: 899px) {
+  .modulo {
+    gap: 1.2rem;
+  }
+
+  /* qui lo stacco fra i campi è più corto: la nota risale di meno, per restare a 16px dal pulsante come sul computer */
+  .modulo .modulo-nota {
+    margin-top: -0.15rem;
+  }
+
+  /* sul telefono il colofone viene dopo il modulo: uno stacco da blocco a blocco */
+  .scrivimi + .colofone {
+    margin-top: 2.8rem;
+  }
+
+  /* senza modulo (pagina di conferma): stesso stacco da blocco a blocco */
+  .piede > p + .colofone {
+    margin-top: 1.3rem;
+  }
+}
+
+.da-completare {
+  color: var(--grafite);
+  text-decoration: underline dashed rgb(107 102 93 / 0.6);
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Home: frontespizio con la nota a margine ---------- */
+
+.frontespizio {
+  grid-column: testo-start / margine-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-top: 5.67rem; /* 88px d'inchiostro tra testata e frontespizio */
+}
+
+/* La cella del motto misura la colonna di testo:
+   «racconti brevi» sta su una riga e la riempie. */
+.motto-cella {
+  grid-column: testo;
+  grid-row: 1;
+  container-type: inline-size;
+  position: relative;
+}
+
+.motto {
+  --motto: clamp(2.6rem, 18.4cqi, 8.4rem);
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  /* la cima delle maiuscole di «Scrivo» sta sul bordo superiore della foto */
+  margin: -0.0865em 0 0;
+  font-size: var(--motto);
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  /* il fondo del blocco coincide con l'ultima linea di base della nota a mano:
+     la prima riga parte sotto i piedi del segno d'inserimento (0.33em sotto la linea di base),
+     due righe di grafia (corpo 0.46em, interlinea 1.12) */
+  padding-bottom: 0.84em;
+}
+
+.motto-riga {
+  display: block;
+  white-space: nowrap;
+}
+
+/* compensazione ottica: la S e la r sporgono quanto il loro spazio laterale, così le aste stanno sul filo */
+.motto-riga:nth-child(1) {
+  margin-left: -0.05em;
+}
+
+.motto-riga:nth-child(2) {
+  margin-left: -0.02em;
+}
+
+/* Come in una bozza corretta: il segno d'inserimento attaccato a «brevi»,
+   e l'aggiunta scritta a mano subito sotto, allineata a destra sull'asse del segno. */
+.segno-inserimento {
+  position: absolute;
+  left: calc(100% + 0.02em);
+  top: 1.597em; /* l'apice tocca la linea di base di «racconti brevi» */
+  width: 0.2em;
+  height: 0.23em;
+  line-height: 0;
+}
+
+.segno-inserimento svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.segno-inserimento path {
+  fill: none;
+  stroke: var(--penna);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nota-a-mano {
+  position: absolute;
+  /* le righe finiscono sull'asse del segno (0.12em oltre «brevi») */
+  right: -0.26em;
+  /* l'ultima linea di base cade sul fondo del blocco, cioè sul piede della foto */
+  bottom: -0.409em;
+  width: max-content;
+  font-family: "Mano provvisoria", "ET Book", cursive;
+  font-size: 0.46em;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  word-spacing: -0.12em;
+  color: var(--penna);
+  text-align: right;
+  transform: rotate(-2deg);
+  transform-origin: 50% 100%;
+}
+
+.nota-scansione {
+  display: block;
+  width: 7em;
+  height: auto;
+}
+
+.nota-riga {
+  display: block;
+}
+
+/* la prima riga si ferma prima del segno, la seconda finisce sotto di esso */
+.nota-riga:first-child {
+  padding-right: 0.62em;
+}
+
+/* La foto occupa l'altezza esatta del blocco del motto, dalla cima delle maiuscole alla nota.
+   Sotto, come una didascalia, il giudizio di Garboli. */
+.ritratto-blocco {
+  display: contents;
+}
+
+.ritratto {
+  grid-column: margine;
+  grid-row: 1;
+  position: relative;
+  align-self: stretch;
+  min-height: 12rem;
+  margin: 0;
+}
+
+.ritratto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+
+/* staccata dalla foto come un'epigrafe (40px d'inchiostro), perché la firma non si legga come la didascalia del ritratto.
+   Caporale e trattino stanno a filo con la foto e con il resto della colonna: niente punteggiatura sporgente. */
+.citazione-ritratto {
+  grid-column: margine;
+  grid-row: 2;
+  margin: 2.3rem 0 0;
+}
+
+.citazione-ritratto blockquote {
+  margin: 0;
+  font-size: var(--t-testo);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.citazione-ritratto p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.citazione-ritratto figcaption {
+  margin-top: 0.35rem;
+  text-wrap: balance;
+  font-size: var(--t-nota);
+  line-height: 1.45;
+  color: var(--grafite);
+}
+
+/* Una sola animazione nel sito: l'autore corregge la bozza a penna.
+   Lo stato finale è quello naturale: se l'animazione non parte, la nota si vede lo stesso. */
+@media (prefers-reduced-motion: no-preference) {
+  .segno-inserimento path {
+    stroke-dasharray: 1;
+    animation: traccia 0.45s 0.7s cubic-bezier(0.5, 0, 0.25, 1) backwards;
+  }
+
+  .nota-riga {
+    animation: scrivi 0.9s cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
+  }
+
+  .nota-riga:nth-child(1) {
+    animation-delay: 1.15s;
+  }
+
+  .nota-riga:nth-child(2) {
+    animation-delay: 1.9s;
+  }
+}
+
+@keyframes traccia {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes scrivi {
+  from { clip-path: inset(-40% 100% -40% -10%); }
+  to { clip-path: inset(-40% -10% -40% -10%); }
+}
+
+@media (max-width: 899px) {
+  .frontespizio {
+    padding-top: 2.4rem;
+  }
+
+  .ritratto-blocco {
+    grid-column: testo;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0 1.4rem;
+    align-items: end;
+    margin-top: 2.8rem;
+  }
+
+  .ritratto {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+    width: auto;
+    min-height: 0;
+  }
+
+  .ritratto img {
+    position: static;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .citazione-ritratto {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  /* l'ultima linea di base della didascalia poggia sul piede della foto */
+  .citazione-ritratto figcaption {
+    margin-bottom: -0.455em;
+  }
+
+  /* sui telefoni da 375px la foto cede 9px, così la citazione resta su una riga */
+  @media (max-width: 389px) {
+    .ritratto-blocco {
+      grid-template-columns: 7.4rem minmax(0, 1fr);
+    }
+  }
+
+  .motto {
+    --motto: clamp(2.6rem, 17.6cqi, 7rem);
+    padding-bottom: 0.99em;
+  }
+
+  /* su mobile la grafia non scende sotto i 200px di larghezza */
+  .nota-a-mano {
+    right: -0.214em;
+    font-size: 0.56em;
+  }
+}
+
+/* ---------- Sezioni della home ---------- */
+
+.sezione {
+  grid-column: pieno;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.sezione > * {
+  grid-column: testo;
+}
+
+.home .sezione {
+  margin-top: var(--stacco);
+}
+
+.home .sezione > h2 {
+  margin: 0 0 2rem;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --stacco: 4.8rem;
+  }
+}
+
+/* Novità: il libro uscito nella colonna di testo, quello annunciato nel margine */
+.novita {
+  align-items: start;
+}
+
+/* Stacchi misurati sull'inchiostro: 120px dall'ultimo segno di una sezione
+   alla cima del titoletto della successiva (72px sul telefono).
+   I margini differiscono perché ogni sezione finisce con un'interlinea diversa.
+   Dopo il frontespizio lo stacco è 96px: a sinistra la nota finisce 66px prima della firma di Garboli,
+   e sopra «Novità» il vuoto che si vede è già più grande del numero. */
+.home .frontespizio + .sezione {
+  margin-top: 5.8rem;
+}
+
+.home .catalogo {
+  margin-top: 7.97rem;
+}
+
+.home .piede {
+  margin-top: 7.36rem;
+}
+
+/* dalla linea di base del titoletto al primo segno del contenuto: 40px in ogni sezione */
+.home .novita > h2 {
+  margin-bottom: 2.2rem;
+}
+
+.home .catalogo > h2 {
+  margin-bottom: 1.6rem;
+}
+
+@media (max-width: 899px) {
+  .home .frontespizio + .sezione {
+    margin-top: 4.54rem;
+  }
+
+  .home .catalogo {
+    margin-top: 4.8rem;
+  }
+
+  .home .catalogo > h2 {
+    margin-bottom: 1.47rem;
+  }
+
+  .home .piede {
+    margin-top: 4.13rem;
+  }
+}
+
+.volume-principale {
+  grid-column: testo;
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 2.4rem;
+  align-items: start;
+}
+
+.volume-principale .volume-copertina {
+  grid-row: 1 / -1;
+}
+
+/* dove la colonna di testo si stringe (vedi la griglia), copertina e stacco si stringono con lei */
+@media (min-width: 900px) and (max-width: 1109px) {
+  .volume-principale {
+    grid-template-columns: 31.8% minmax(0, 1fr);
+    column-gap: 5.45%;
+  }
+}
+
+.volume-principale .volume-testo,
+.volume-principale .volume-presentazione,
+.volume-principale .volume-link {
+  grid-column: 2;
+}
+
+.volume-margine {
+  grid-column: margine;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
+.volume-margine .volume-testo {
+  order: -1;
+  margin-bottom: 1.4rem;
+}
+
+/* il piede della copertina annunciata cade sul piede di quella uscita */
+.volume-margine .volume-copertina {
+  width: 8rem;
+  margin-top: auto;
+}
+
+.volume-copertina {
+  display: block;
+  text-decoration: none;
+}
+
+.volume-copertina img {
+  display: block;
+}
+
+.volume-copertina img,
+.volume-copertina .tela {
+  width: 100%;
+  box-shadow: 0 0 0 1px rgb(27 26 23 / 0.12);
+}
+
+.volume-quando {
+  margin: -0.3rem 0 0.6rem;
+  font-size: var(--t-nota);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--grafite);
+}
+
+.volume h3 {
+  margin: 0;
+  line-height: 1.04;
+}
+
+.volume-principale h3 {
+  font-size: var(--t-h1);
+}
+
+.volume-presentazione {
+  max-width: 26em;
+  margin: 1.4rem 0 0;
+  font-size: var(--t-testo);
+  text-wrap: balance;
+  line-height: 1.5;
+}
+
+.volume-link {
+  margin: 1rem 0 0;
+}
+
+.volume-margine h3 {
+  font-size: var(--t-h3);
+}
+
+.volume h3 a {
+  text-decoration-color: var(--puntini);
+}
+
+.volume h3 a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--inchiostro);
+}
+
+.volume-sottotitolo {
+  margin: 0.4rem 0 0;
+  font-size: var(--t-nota);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.volume-editore {
+  margin: 0.6rem 0 0;
+  font-size: var(--t-nota);
+  line-height: 1.45;
+  color: var(--grafite);
+}
+
+.volume-sottotitolo + .volume-editore {
+  margin-top: 0.16rem;
+}
+
+@media (max-width: 899px) {
+  .volume-principale,
+  .volume-margine {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    column-gap: 1.4rem;
+    align-items: start;
+  }
+
+  .volume-principale h3 {
+    font-size: var(--t-h2);
+  }
+
+  .volume-presentazione {
+    font-size: var(--t-nota);
+    margin-top: 0.9rem;
+  }
+
+  .volume-margine {
+    margin-top: 3.1rem;
+  }
+
+  .volume-principale .volume-link {
+    display: none;
+  }
+
+  /* sul telefono le due copertine hanno la stessa misura: la gerarchia la dicono titolo e presentazione */
+  .volume-margine .volume-copertina {
+    width: auto;
+  }
+
+
+  .volume-margine .volume-testo {
+    order: 0;
+    margin: 0;
+  }
+
+  .volume-margine .volume-copertina {
+    margin-top: 0;
+  }
+}
+
+/* sul telefono accanto alla copertina solo occhiello, titolo ed editore; la presentazione va a tutta misura */
+@media (max-width: 479px) {
+  .volume-principale {
+    grid-template-rows: auto;
+  }
+
+  .volume-principale .volume-copertina {
+    grid-row: 1;
+  }
+
+  .volume-principale .volume-testo {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .volume-principale .volume-presentazione,
+  .volume-principale .volume-link {
+    grid-column: 1 / -1;
+  }
+
+  .volume-principale .volume-presentazione {
+    font-size: var(--t-testo);
+    line-height: 1.5;
+    margin-top: 1.6rem;
+    /* sul telefono la prima riga piena: a capo normali; un decimo di pixel in meno per lettera
+       fa stare intera la riga «a Wilcock e Pontiggia, con una deviazione» */
+    text-wrap: wrap;
+    letter-spacing: -0.005em;
+  }
+}
+
+/* L'accesso al catalogo completo: un link come «Scheda del libro», staccato di una riga dall'elenco */
+.tutti {
+  grid-column: testo;
+  margin: 3.1rem 0 0;
+}
+
+@media (max-width: 899px) {
+  .tutti {
+    margin-top: 2.3rem;
+  }
+}
+
+/* ---------- Indice dei titoli ---------- */
+
+.blocco-indice {
+  grid-column: pieno;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.indice {
+  grid-column: testo;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.voce > details > summary,
+.voce > .riga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: last baseline;
+  column-gap: 0.6rem;
+  padding: 0.42rem 0;
+  cursor: pointer;
+  text-decoration: none;
+  list-style: none;
+}
+
+.voce > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.voce > details > summary::marker {
+  content: "";
+}
+
+/* I puntini corrono sulla linea di base dell'ultima riga del titolo (0.226em dal fondo
+   con interlinea 1.04 in ET Book) e il testo li copre col colore della carta.
+   Sono a passo fisso di 9px e ancorati all'anno, in colonna da una riga all'altra come nella home.
+   Sopra i puntini una striscia di carta parte da sinistra ed è lunga --copri: lo script la porta
+   fino al primo passo intero dopo il titolo (nessun puntino tagliato) o fino in fondo
+   se di puntini ne resterebbero meno di tre. */
+.titolo {
+  --copri: 0px;
+  font-size: var(--t-indice);
+  line-height: 1.04;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+  background-image:
+    linear-gradient(var(--carta), var(--carta)),
+    radial-gradient(circle, var(--puntini) 1.05px, transparent 1.6px);
+  background-size: var(--copri) 9px, 9px 9px;
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0 calc(100% - 0.27em + 4.5px), 100% calc(100% - 0.27em + 4.5px);
+}
+
+/* Una striscia di carta copre i puntini dietro le parole. È bassa apposta:
+   un colore pieno coprirebbe anche la sottolineatura della riga sopra. */
+.titolo .carta {
+  background-image: linear-gradient(var(--carta), var(--carta));
+  background-repeat: no-repeat;
+  background-size: 100% 0.26em;
+  background-position: 0 calc(100% - 0.22em);
+  padding-right: 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.indice-home {
+  --corpo-titolo: var(--t-h3);
+}
+
+.indice-home .titolo {
+  font-size: var(--corpo-titolo);
+  background: none;
+}
+
+.indice-home .titolo .carta {
+  background: none;
+  padding-right: 0;
+}
+
+.puntini {
+  display: none;
+}
+
+/* Nella home i puntini stanno in un elemento tra titolo e anno, sulla linea di base:
+   il primo e l'ultimo distano uguale dalle parole, gli altri si spaziano a passo regolare. */
+.indice-home .voce > .riga {
+  grid-template-columns: minmax(0, max-content) minmax(1.6rem, 1fr) auto;
+  column-gap: 0;
+}
+
+.indice-home .puntini {
+  display: block;
+  font-size: var(--corpo-titolo);
+  height: 3px;
+  margin: 0 0.5rem;
+  /* il fondo dell'elemento sta sulla linea di base: i puntini scendono al centro del filetto */
+  transform: translateY(calc(min(0.1em, 3px) + 2px));
+  background-image: radial-gradient(circle, var(--puntini) 1.05px, transparent 1.6px);
+  background-size: 9px 3px;
+  background-repeat: space no-repeat;
+  background-position: 0 100%;
+}
+
+/* Su desktop i titoli si leggono come l'indice di un libro: nessun filetto a riposo,
+   il filetto d'inchiostro segna la voce sotto il mouse e quella attiva, la cui copertina è a margine.
+   Sul telefono, dove non c'è passaggio del mouse, il filetto leggero dice che sono link. */
+.indice-home .titolo .segno {
+  background: none;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: min(0.1em, 3px);
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 0.2s;
+}
+
+.indice-home .voce > .riga:hover .segno,
+.indice-home .voce > .riga:focus-visible .segno,
+.indice-home .voce.attiva .segno {
+  text-decoration-color: var(--inchiostro);
+}
+
+.indice-home .voce > .riga {
+  padding: 0.48rem 0;
+}
+
+.indice-home .anno {
+  min-width: 1.98em;
+  font-size: var(--t-nota);
+}
+
+/* su desktop i titoli non hanno filetto a riposo: i puntini poggiano sulla linea di base,
+   e la fila si stacca dal titolo più che un puntino dall'altro */
+@media (min-width: 900px) {
+  .indice-home .puntini {
+    margin-left: 0.7rem;
+    transform: none;
+  }
+}
+
+/* Con lo script i puntini vanno a passo fisso, ancorati all'anno: in colonna da una riga all'altra,
+   come nell'indice di un libro stampato (lo script rende ogni fila un multiplo del passo) */
+.puntini-a-passo .indice-home .puntini {
+  background-repeat: repeat-x;
+  background-position: 100% 100%;
+}
+
+@media (min-width: 900px) {
+  .indice-home .anno {
+    font-size: var(--t-testo);
+  }
+}
+
+@media (max-width: 899px) {
+  .indice-home {
+    --corpo-titolo: var(--t-testo);
+  }
+}
+
+.titolo .segno {
+  background-size: 0% 1px;
+}
+
+.voce > details > summary:hover .segno,
+.voce > details > summary:focus-visible .segno,
+.voce > .riga:hover .segno,
+.voce > .riga:focus-visible .segno,
+.voce.attiva .segno,
+.voce > details[open] .segno {
+  background-size: 100% 1px;
+}
+
+.anno {
+  font-size: var(--t-testo);
+  color: var(--grafite);
+  min-width: 2.1em;
+  text-align: right;
+}
+
+/* La scheda che si apre sotto il titolo */
+.scheda {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0 1.6rem;
+  padding: 0.6rem 0 2.2rem;
+  max-width: 36rem;
+}
+
+.scheda .copertina {
+  margin: 0.35rem 0 0;
+}
+
+.scheda .copertina img,
+.scheda .copertina .tela {
+  width: 100%;
+  box-shadow: 0 0 0 1px rgb(27 26 23 / 0.12);
+}
+
+.scheda-testo p {
+  margin: 0 0 0.5rem;
+  font-size: var(--t-nota);
+  line-height: 1.55;
+}
+
+/* editore e anno vanno a capo insieme */
+.scheda-dati .insieme {
+  display: inline-block;
+}
+
+
+.scheda-testo .scheda-sottotitolo {
+  font-style: italic;
+  font-size: var(--t-testo);
+  line-height: 1.45;
+  margin-bottom: 0.7rem;
+}
+
+.scheda-testo .scheda-dati {
+  color: var(--grafite);
+}
+
+/* La frase dell'autore sul libro, la stessa della home. Dove la copertina sta nella scheda (sotto i 900px)
+   va a tutta misura sotto copertina e dati, come nelle Novità. */
+.scheda-presentazione {
+  grid-column: 1 / -1;
+  margin: 1.5rem 0 0;
+  font-size: var(--t-testo);
+  line-height: 1.5;
+}
+
+/* Dai 900px in su la copertina del libro aperto è già nel margine: nella scheda non si ripete.
+   Vale anche senza mouse (tablet in orizzontale), dove il pannello segue il titolo toccato. */
+@media (min-width: 900px) {
+  .indice-completo .scheda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indice-completo .scheda .copertina {
+    display: none;
+  }
+
+  /* con la copertina nel margine la scheda è una colonna sola: titolo, sottotitolo, presentazione, poi i dati */
+  .indice-completo .scheda-testo {
+    display: contents;
+  }
+
+  .indice-completo .scheda-sottotitolo {
+    order: -2;
+  }
+
+  .indice-completo .scheda-presentazione {
+    order: -1;
+    margin: 0.2rem 0 1.1rem;
+  }
+}
+
+/* sul telefono le stesse righe della home: a capo normali e un decimo di pixel in meno per lettera */
+@media (max-width: 479px) {
+  .scheda-presentazione {
+    letter-spacing: -0.005em;
+    text-wrap: wrap;
+  }
+}
+
+/* La copertina accanto all'indice */
+.pannello {
+  grid-column: margine;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 3rem;
+  margin-top: 0.8rem;
+  width: min(100%, 15rem);
+}
+
+[data-indice="home"] .pannello-cornice {
+  width: 8rem;
+}
+
+.pannello-cornice img,
+.pannello-cornice .tela {
+  width: 100%;
+  box-shadow: 0 0 0 1px rgb(27 26 23 / 0.12);
+}
+
+/* in blocco: senza lo spazio sotto la linea di base, la didascalia sta alla stessa distanza da foto e tela */
+.pannello-cornice img {
+  display: block;
+}
+
+.pannello-didascalia {
+  margin-top: 1.3rem;
+  font-size: var(--t-nota);
+  line-height: 1.45;
+  color: var(--grafite);
+}
+
+.pannello.cambia .pannello-cornice {
+  animation: appare 0.22s ease-out;
+}
+
+@keyframes appare {
+  from { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pannello.cambia .pannello-cornice {
+    animation: none;
+  }
+
+  .segno {
+    transition: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .pannello {
+    display: none;
+  }
+
+  /* senza la copertina accanto, il segno fisso non rimanda a niente */
+  .voce.attiva .segno {
+    background-size: 0% 1px;
+  }
+
+  .indice-home .titolo .segno,
+  .indice-home .voce.attiva .segno {
+    text-decoration-color: var(--puntini);
+  }
+
+  .indice-home .voce > .riga:hover .segno {
+    text-decoration-color: var(--inchiostro);
+  }
+
+
+  .voce > details[open] .segno {
+    background-size: 100% 1px;
+  }
+
+  /* Nella pagina Libri, come nella home: senza mouse un filetto leggero dice che il titolo si apre.
+     Aperto, il filetto diventa inchiostro. */
+  .indice-completo .titolo .segno {
+    background-image: linear-gradient(var(--puntini), var(--puntini));
+    background-size: 100% 1px;
+  }
+
+  .indice-completo .voce > details > summary:focus-visible .segno,
+  .indice-completo .voce > details[open] .segno {
+    background-image: linear-gradient(var(--inchiostro), var(--inchiostro));
+  }
+
+  /* in una finestra stretta, col mouse: al passaggio il filetto diventa inchiostro (sul tocco resterebbe acceso) */
+  @media (hover: hover) {
+    .indice-completo .voce > details > summary:hover .segno {
+      background-image: linear-gradient(var(--inchiostro), var(--inchiostro));
+    }
+  }
+}
+
+/* Copertina provvisoria: una rilegatura in tela col titolo impresso, finché non arriva la foto.
+   Un colore di legatoria per genere, mai il blu della penna. */
+.tela {
+  --tela-colore: #6b6862;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-content: start;
+  aspect-ratio: 2 / 3;
+  container-type: inline-size;
+  padding: 24% 12% 12%;
+  background-color: var(--tela-colore);
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px);
+  color: #f4eedc;
+  text-align: center;
+}
+
+.tela-narrativa { --tela-colore: #7a3b3b; }      /* bordeaux */
+.tela-racconti { --tela-colore: #3f5c48; }       /* verde bottiglia */
+.tela-saggi { --tela-colore: #80612a; }          /* ocra */
+.tela-teatro-e-satira { --tela-colore: #6b6862; } /* grigio */
+
+.tela::before {
+  content: "";
+  position: absolute;
+  inset: 5.5cqw;
+  border: 1px solid rgb(244 238 220 / 0.35);
+  pointer-events: none;
+}
+
+.tela-titolo {
+  font-size: 14cqw;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.tela.lungo .tela-titolo {
+  font-size: 11cqw;
+}
+
+.tela-autore {
+  margin-top: 5cqw;
+  font-size: 7.5cqw;
+  font-style: italic;
+}
+
+/* ---------- Pagina Libri ---------- */
+
+.intestazione {
+  grid-column: testo-start / margine-start;
+}
+
+.filtri {
+  grid-column: testo-start / margine-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.8rem;
+  margin: 0 0 2.4rem;
+}
+
+.filtro {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0.15rem 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.filtro .conta {
+  color: var(--grafite);
+  font-size: 0.82em;
+  margin-left: 0.2em;
+}
+
+.filtro:hover .segno,
+.filtro[aria-pressed="true"] .segno {
+  background-size: 100% 1px;
+}
+
+.stato-filtro {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .intestazione,
+  .filtri {
+    grid-column: testo;
+  }
+}
+
+/* ---------- Biografia ---------- */
+
+.epigrafe {
+  margin: 0 0 2.7rem; /* 50px d'inchiostro fra la firma e il testo */
+}
+
+.epigrafe blockquote {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.epigrafe blockquote p {
+  margin: 0;
+}
+
+/* la firma è quella della home: piccola, grigia, col trattino */
+.epigrafe figcaption {
+  margin-top: 0.7rem;
+  font-size: var(--t-nota);
+  line-height: 1.45;
+  color: var(--grafite);
+}
+
+/* nomi che non vanno a capo a metà («QN-Quotidiano») */
+.unito {
+  white-space: nowrap;
+}
+
+/* Stacchi fra le sezioni come nella home, misurati sull'inchiostro: 120px su desktop, 72px sul telefono.
+   I margini differiscono perché ogni blocco finisce con un'interlinea diversa. Se cambi i testi, rimisura. */
+.biografia .bio + h2 {
+  margin-top: 6.13rem;
+}
+
+.biografia .elenco + h2 {
+  margin-top: 6.73rem;
+}
+
+.biografia .piede {
+  margin-top: 6.67rem;
+}
+
+.libri .piede {
+  margin-top: 7.47rem;
+}
+
+.errore .piede,
+.grazie .piede {
+  margin-top: 6rem;
+}
+
+.privacy .piede {
+  margin-top: 6.03rem;
+}
+
+@media (max-width: 899px) {
+  .biografia .bio + h2 {
+    margin-top: 2.93rem;
+  }
+
+  .biografia .elenco + h2 {
+    margin-top: 3.33rem;
+  }
+
+  .biografia .piede {
+    margin-top: 3.47rem;
+  }
+
+  .libri .piede {
+    margin-top: 4rem;
+  }
+
+  .errore .piede,
+  .grazie .piede {
+    margin-top: 2.8rem;
+  }
+
+  .privacy .piede {
+    margin-top: 2.83rem;
+  }
+}
+
+.bio {
+  grid-column: pieno;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.bio > * {
+  grid-column: testo;
+}
+
+/* Paragrafo con nota a margine: la nota sta accanto e può scendere
+   oltre il paragrafo senza spingere giù il testo, come in Tufte. */
+.bio > .con-nota {
+  grid-column: pieno;
+  display: grid;
+  grid-template-columns: subgrid;
+  position: relative;
+}
+
+.con-nota > p {
+  grid-column: testo;
+}
+
+.nota-margine {
+  grid-column: margine;
+  position: absolute;
+  top: 0.3rem;
+  margin: 0;
+  font-size: var(--t-nota);
+  line-height: 1.55;
+  color: var(--grafite);
+}
+
+@media (max-width: 899px) {
+  .nota-margine {
+    position: static;
+    margin: -0.5rem 0 1.8rem;
+    padding-left: 1.1rem;
+    border-left: 1px solid rgb(27 26 23 / 0.2);
+  }
+}
+
+.elenco {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.elenco li {
+  margin: 0 0 0.9rem;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+  text-wrap: pretty; /* niente parola sola sull'ultima riga */
+}
+
+/* ---------- Aree di tocco ---------- */
+
+/* Sugli schermi a tocco link e pulsanti arrivano a 44px d'altezza.
+   Margini negativi e padding in linea: il testo non si sposta di un pixel. */
+@media (pointer: coarse) {
+  .firma a,
+  .testata nav a {
+    padding: 0.5rem 0;
+    margin: -0.5rem 0;
+  }
+
+  .filtro {
+    padding: 0.45rem 0;
+    margin: -0.3rem 0;
+  }
+
+  /* due file di filtri: ogni area sporge di 0.3rem, lo stacco fra le file è il doppio, così si toccano
+     senza sovrapporsi (prima il fondo di «Tutti» apriva «Saggi») */
+  .filtri {
+    row-gap: 0.6rem;
+  }
+
+  .tutti a,
+  .piede .minore a,
+  .piede > p a,
+  .scrivimi > p a,
+  .modulo-nota a,
+  .scheda-testo a,
+  .non-trovata a,
+  .avviso a,
+  .volume h3 a {
+    padding: 0.8rem 0;
+  }
+}
+
+/* ---------- Pagina non trovata e conferma dell'invio ---------- */
+
+.non-trovata p,
+.avviso p {
+  font-size: var(--t-h3);
+  line-height: 1.45;
+}
+
+/* ---------- Privacy ---------- */
+
+.informativa p {
+  max-width: 40rem;
+}
+
+.informativa .sottotitolo {
+  max-width: none;
+  margin-bottom: 2.4rem;
+}
+
+.informativa .aggiornata {
+  font-size: var(--t-nota);
+  color: var(--grafite);
+  margin-top: 1.2rem; /* 50px d'aria dall'ultimo paragrafo, come fra due blocchi */
+}

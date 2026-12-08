@@ -1,0 +1,4 @@
+# Netlify rigenera le pagine con build.py (serve solo Python 3) e pubblica la cartella sito.
+[build]
+  command = "python3 build.py"
+  publish = "sito"

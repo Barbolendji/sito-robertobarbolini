@@ -1,0 +1,24 @@
+# Indirizzi del vecchio sito WordPress, per non perdere i link esterni
+/biografia                                         /biografia.html                              301
+/libri                                             /libri.html                                  301
+/galleria                                          /biografia.html                              301
+/dicono-di-me                                      /biografia.html                              301
+/contattami                                        /#contatti                                   301
+/romanzi/lombelico-del-mondo                       /libri.html#lombelico-del-mondo              301
+/romanzi/vampiri-conosciuti-di-persona             /libri.html#vampiri-conosciuti-di-persona    301
+/romanzi/luovo-di-colombo                          /libri.html#luovo-di-colombo                 301
+/romanzi/provaci-ancora-radetzky                   /libri.html#provaci-ancora-radetzky          301
+/romanzi/ricette-di-famiglia                       /libri.html#ricette-di-famiglia              301
+/romanzi/uomini-di-cenere                          /libri.html#uomini-di-cenere                 301
+/romanzi/ligabue-fandango                          /libri.html#ligabue-fandango                 301
+/romanzi/piccola-citta-bastardo-posto              /libri.html#piccola-citta-bastardo-posto     301
+/romanzi/il-punteggio-di-vienna                    /libri.html#il-punteggio-di-vienna           301
+/romanzi/la-strada-fantasma                        /libri.html#la-strada-fantasma               301
+/racconti/il-maiale-e-lo-sciamano                  /libri.html#il-maiale-e-lo-sciamano          301
+/racconti/angeli-dalla-faccia-sporca               /libri.html#angeli-dalla-faccia-sporca       301
+/racconti/sade-in-drogheria                        /libri.html#sade-in-drogheria                301
+/racconti/piu-bestie-si-vedono                     /libri.html#piu-bestie-si-vedono             301
+/racconti/beethoven-27                             /libri.html#beethoven-27                     301
+/racconti/chiamala-veglia-storie-tra-sonno-e-rock  /libri.html#chiamala-veglia                  301
+/romanzi/*                                         /libri.html                                  301
+/racconti/*                                        /libri.html                                  301
