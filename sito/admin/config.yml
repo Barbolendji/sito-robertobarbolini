@@ -56,7 +56,8 @@ collections:
     extension: json
     format: json
     create: true
-    delete: false
+    # il tasto «Togli questo libro» chiede conferma (OK / Annulla): un libro tolto per sbaglio si recupera dalla storia su GitHub
+    delete: true
     identifier_field: titolo
     slug: "{{titolo}}"
     summary: "{{titolo}} ({{anno}})"
