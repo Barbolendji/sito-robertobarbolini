@@ -122,14 +122,29 @@ def tipografia(testo):
     return re.sub(r"(?<=\w)'(?=\w)", "’", testo)
 
 
+AVVISI = []  # cose sistemate da sé, da segnalare in fondo al registro della build
+
+
 def controlla(libri, bio):
-    """I controlli che il pannello non può fare da solo. Se qualcosa non va, niente pagine nuove: su Netlify
-    la pubblicazione si ferma e resta online la versione di prima. I messaggi finiscono nel registro della build."""
+    """I controlli che il pannello non può fare da solo. Roberto non vede il registro della build: si ferma
+    la pubblicazione (e resta online la versione di prima) solo per ciò che romperebbe le pagine. Il resto
+    si sistema da sé e finisce negli avvisi."""
     errori = []
+    visti = set()
     for l in libri:
         dove = l["file"]
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", l["slug"]):
-            errori.append(f"{dove}: il nome del file deve avere solo lettere minuscole senza accenti, numeri e trattini")
+            # nome del file strano: le ancore delle pagine usano una versione pulita
+            pulito = re.sub(r"[^a-z0-9]+", "-", l["slug"].lower()).strip("-") or "libro"
+            AVVISI.append(f"{dove}: nome del file con caratteri strani, nelle pagine diventa «{pulito}»")
+            l["slug"] = pulito
+        while l["slug"] in visti:
+            l["slug"] += "-bis"
+        visti.add(l["slug"])
+        if l["copertina"] and not (DATI / "copertine" / Path(l["copertina"]).name).exists():
+            # tolta dalla libreria del pannello: il libro torna alla copertina in tela
+            AVVISI.append(f"{dove}: la copertina {l['copertina']} non c'è più in dati/copertine, resta quella in tela")
+            l["copertina"] = ""
         for campo in ("titolo", "genere", "editore"):
             if not l[campo]:
                 errori.append(f"{dove}: manca «{campo}»")
@@ -137,12 +152,10 @@ def controlla(libri, bio):
             errori.append(f"{dove}: l'anno dev'essere un numero fra 1950 e {OGGI.year + 5} (ora: {l['anno']!r})")
         if l["gruppo"] not in GRUPPI:
             errori.append(f"{dove}: il gruppo dev'essere uno di {', '.join(GRUPPI)} (ora: {l['gruppo']!r})")
-        if l["isbn"] and not re.fullmatch(r"\d{9}[\dX]|\d{13}", re.sub(r"[\s-]", "", l["isbn"])):
+        if l["isbn"] and not re.fullmatch(r"\d{9}[\dX]|\d{13}", re.sub(r"[\s-]", "", l["isbn"]).upper()):
             errori.append(f"{dove}: l'ISBN deve avere 10 o 13 cifre (ora: {l['isbn']!r})")
         if l["link"] and not re.match(r"https?://", l["link"]):
             errori.append(f"{dove}: il link deve cominciare con https:// (ora: {l['link']!r})")
-        if l["copertina"] and not (DATI / "copertine" / Path(l["copertina"]).name).exists():
-            errori.append(f"{dove}: la copertina {l['copertina']} non c'è in dati/copertine")
         if not isinstance(l["in_home"], bool):
             errori.append(f"{dove}: «in_home» dev'essere vero o falso")
     if not any(not l["in_uscita"] for l in libri):
@@ -699,6 +712,8 @@ def costruisci():
 
     print(f"Fatto: {len(PAGINE)} pagine, {len(libri)} libri, "
           f"{sum(1 for l in libri if not copertina(l).startswith('<span'))} copertine vere.")
+    for avviso in AVVISI:
+        print(f"Avviso: {avviso}")
     if ANTEPRIMA:
         print(f"ANTEPRIMA: indirizzi su {DOMINIO}, sito nascosto ai motori di ricerca. "
               "Per il lancio: ANTEPRIMA = False in build.py.")

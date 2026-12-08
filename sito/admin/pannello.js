@@ -1,4 +1,4 @@
-/* Pannello del sito: le foto caricate.
+/* Pannello del sito: le foto caricate e qualche scritta (in fondo).
    Prima che una foto parta verso il sito, il browser la gira nel verso giusto, la riduce (al massimo
    1600 pixel di lato) e la salva di nuovo in JPEG. Così nel repository, che è pubblico, non arrivano mai
    le foto originali con i loro dati nascosti: posizione GPS, telefono, data dello scatto.
@@ -11,11 +11,12 @@
   var QUALITA = 0.88;
   var FOTO = /\.(jpe?g|png|webp|heic|heif|avif|gif|bmp|tiff?)$/i;
 
-  // «Copertina Nuova (1).JPG» diventa «copertina-nuova-1.jpg»
+  // «Copertina Nuova (1).JPG» diventa «copertina-nuova-1-mj8k2c1x.jpg». La coda (l'ora del caricamento)
+  // tiene i nomi tutti diversi: una foto chiamata come un'altra già caricata non la sostituisce.
   function nome(file) {
     var base = file.name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    return (base || "copertina") + ".jpg";
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+    return (base || "copertina") + "-" + Date.now().toString(36) + ".jpg";
   }
 
   function conImmagine(file) {
@@ -79,4 +80,51 @@
         "(per esempio facendone uno screenshot) e a caricarla di nuovo.");
     });
   }, true);
+
+  /* Le scritte. Nell'italiano di Decap qualcosa è rimasto in inglese («Upload») o suona strano
+     («Prendi selezionato»): qui le versioni giuste. Decap parte solo dopo averle ricevute,
+     da avviaPannello() in index.html, così le usa fin dalla prima schermata. */
+  var PAROLE = {
+    app: { header: { media: "Immagini" } },
+    collection: { collectionTop: { viewAsList: "Elenco", viewAsGrid: "Griglia" } },
+    editor: {
+      editorControl: { field: { widgetLabel: "Campo %{widgetLabel}" } },
+      // gli avvisi dei campi sono già frasi intere (config.yml): niente «non corrisponde allo schema»
+      editorControlPane: { widget: { regexPattern: "%{pattern}", required: "Questo campo è obbligatorio." } },
+      editorWidgets: { object: { expand: "Apri", collapse: "Chiudi" } }
+    },
+    mediaLibrary: {
+      mediaLibrary: { onDelete: "Eliminare questa immagine? Se un libro la usa, sul sito tornerà la copertina in tela." },
+      mediaLibraryModal: {
+        upload: "Carica", download: "Scarica", deleteSelected: "Elimina",
+        chooseSelected: "Usa questa", close: "Chiudi"
+      }
+    },
+    ui: {
+      settingsDropdown: { account: "Account" },
+      toast: {
+        missingRequiredField: "C'è un campo da sistemare (è segnato in rosso). Poi salvate di nuovo.",
+        entrySaved: "Salvato. Il sito si aggiorna da solo in un paio di minuti.",
+        entryPublished: "Salvato. Il sito si aggiorna da solo in un paio di minuti."
+      }
+    }
+  };
+
+  function unisci(base, nuove) {
+    var tutto = {};
+    Object.keys(base || {}).forEach(function (k) { tutto[k] = base[k]; });
+    Object.keys(nuove).forEach(function (k) {
+      tutto[k] = typeof nuove[k] === "object" ? unisci(base && base[k], nuove[k]) : nuove[k];
+    });
+    return tutto;
+  }
+
+  window.CMS_MANUAL_INIT = true;
+  window.avviaPannello = function () {
+    try {
+      window.CMS.registerLocale("it", unisci(window.CMS.getLocale("it"), PAROLE));
+    } finally {
+      window.CMS.init();
+    }
+  };
 })();

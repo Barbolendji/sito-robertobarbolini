@@ -9,8 +9,10 @@
 <link href="config.yml" type="text/yaml" rel="cms-config-url">
 </head>
 <body>
-<!-- Prima le foto: pannello.js le prepara prima che partano. Poi il pannello vero (Decap CMS 3.11.0, copia fissa). -->
+<!-- Prima pannello.js (foto pulite prima che partano, scritte in italiano), poi il pannello vero
+     (Decap CMS 3.11.0, copia fissa), che parte quando ha le scritte. -->
 <script src="pannello.js"></script>
 <script src="decap/decap-cms.js"></script>
+<script>if (window.avviaPannello) avviaPannello();</script>
 </body>
 </html>

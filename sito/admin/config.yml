@@ -53,6 +53,7 @@ collections:
       - label: Titolo
         name: titolo
         widget: string
+        pattern: ['\S', "Manca il titolo."]
       - label: Sottotitolo
         name: sottotitolo
         widget: string
@@ -72,6 +73,7 @@ collections:
       - label: Genere
         name: genere
         widget: string
+        pattern: ['\S', "Manca il genere."]
         hint: "Come compare nella scheda: Romanzo, Racconti, Saggi, Teatro…"
       - label: Sezione
         name: gruppo
@@ -81,6 +83,7 @@ collections:
       - label: Editore
         name: editore
         widget: string
+        pattern: ['\S', "Manca l'editore."]
       - label: Nuova edizione
         name: nuova_edizione
         widget: string
@@ -90,7 +93,7 @@ collections:
         name: isbn
         widget: string
         required: false
-        pattern: ['^[0-9Xx \-]{10,17}$', "Solo le cifre dell'ISBN: 10 o 13."]
+        pattern: ['^(\d[ -]?){9}[\dXx]$|^(\d[ -]?){12}\d$', "L'ISBN ha 10 o 13 cifre (trattini e spazi vanno bene)."]
       - label: Nota
         name: nota
         widget: text
