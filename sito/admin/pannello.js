@@ -88,6 +88,12 @@
     app: { header: { media: "Immagini" } },
     collection: { collectionTop: { viewAsList: "Elenco", viewAsGrid: "Griglia" } },
     editor: {
+      // togliere un libro: il tasto e la domanda di conferma (il secondo passo)
+      editor: {
+        onDeletePublishedEntry: "Vuoi davvero togliere questo libro dal sito? Se poi cambi idea, chiedi a Diego: si può recuperare.",
+        onDeleteWithUnsavedChanges: "Vuoi davvero togliere questo libro dal sito? Le modifiche non salvate andranno perse. Se poi cambi idea, chiedi a Diego: si può recuperare."
+      },
+      editorToolbar: { deleteEntry: "Togli questo libro", deletePublishedEntry: "Togli questo libro", deleting: "Tolgo il libro…" },
       editorControl: { field: { widgetLabel: "Campo %{widgetLabel}" } },
       // gli avvisi dei campi sono già frasi intere (config.yml): niente «non corrisponde allo schema»
       editorControlPane: { widget: { regexPattern: "%{pattern}", required: "Questo campo è obbligatorio." } },
@@ -104,6 +110,7 @@
       settingsDropdown: { account: "Account" },
       toast: {
         missingRequiredField: "C'è un campo da sistemare (è segnato in rosso). Poi salvate di nuovo.",
+        onFailToDelete: "Il libro non è stato tolto (%{details}). Riprova tra poco o chiedi a Diego.",
         entrySaved: "Salvato. Il sito si aggiorna da solo in un paio di minuti.",
         entryPublished: "Salvato. Il sito si aggiorna da solo in un paio di minuti."
       }

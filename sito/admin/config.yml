@@ -32,7 +32,7 @@ local_backend: true
 locale: it
 site_url: https://www.robertobarbolini.it
 display_url: https://www.robertobarbolini.it
-logo_url: /favicon.svg
+logo_url: /admin/logo.svg
 show_preview_links: false
 editor:
   preview: false
@@ -56,7 +56,8 @@ collections:
     extension: json
     format: json
     create: true
-    delete: false
+    # il tasto «Togli questo libro» chiede conferma (OK / Annulla): un libro tolto per sbaglio si recupera dalla storia su GitHub
+    delete: true
     identifier_field: titolo
     slug: "{{titolo}}"
     summary: "{{titolo}} ({{anno}})"
