@@ -1,3 +1,6 @@
+# L'indirizzo di Netlify rimanda al dominio vero, pagina per pagina (le anteprime delle pull request hanno un indirizzo loro: non cambiano)
+https://roberto-barbolini.netlify.app/*            https://www.robertobarbolini.it/:splat       301!
+
 # Indirizzi del vecchio sito WordPress, per non perdere i link esterni
 /galleria                                          /biografia                                   301
 /dicono-di-me                                      /biografia                                   301
