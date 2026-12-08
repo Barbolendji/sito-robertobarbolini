@@ -540,7 +540,7 @@ def testa(titolo, descrizione, percorso, extra=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Roberto Barbolini: «Scrivo racconti brevi e provo a farvi ridere»">
+<meta property="og:image:alt" content="Roberto Barbolini: «Scrivo racconti brevi e molto altro…»">
 <meta name="twitter:card" content="summary_large_image">
 {extra}""".rstrip()
 
@@ -619,13 +619,24 @@ def libro_jsonld(l):
 # Per i dati strutturati (schema.org) i premi vinti: le finali restano solo nella pagina.
 PREMI = [senza_segni(p).rstrip(".") for p in BIO["premi"] if not p.startswith("Finalista")]
 
+def grafia(nome):
+    """Un SVG della scritta a mano, da mettere dentro la pagina: senza xmlns e senza misure fisse (le dà il CSS)."""
+    svg = (SRC / nome).read_text(encoding="utf-8").strip()
+    svg = svg.replace(' xmlns="http://www.w3.org/2000/svg"', "")
+    return re.sub(r' width="[\d.]+" height="[\d.]+"', "", svg, count=1)
+
+
 PAGINE = {
     "index.html": dict(
         titolo="Roberto Barbolini, scrittore",
-        descrizione="Roberto Barbolini scrive racconti brevi e prova a farvi ridere. Romanzi, racconti e saggi dal 1981 a oggi.",
+        descrizione="Roberto Barbolini scrive racconti brevi e molto altro: romanzi, racconti e saggi dal 1981 a oggi.",
         percorso="",
         extra=jsonld(PERSONA),
         segnaposti={
+            # la scritta di Roberto, tratto per tratto (src/segno.svg e src/nota-a-mano.svg): nella pagina,
+            # così lo stile e l'animazione della penna stanno nel CSS
+            "{{SEGNO}}": lambda: grafia("segno.svg"),
+            "{{NOTA_A_MANO}}": lambda: grafia("nota-a-mano.svg"),
             "{{NOVITA}}": novita,
             "{{RITRATTO}}": lambda: immagine("img/ritratto.jpg", "Roberto Barbolini", LARGHEZZE["ritratto"],
                                              "eager", ' fetchpriority="high"', normale=320),

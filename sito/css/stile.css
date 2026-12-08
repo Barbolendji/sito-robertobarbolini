@@ -19,20 +19,12 @@
 }
 
 /* PROVVISORIO: grafia di prova finché non arriva la scansione della scrittura di Roberto */
-@font-face {
-  font-family: "Mano provvisoria";
-  src: url("../fonts/provvisorio-mano.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --carta: #fffff8;
   --inchiostro: #1b1a17;
   --grafite: #6b665d;
   --puntini: #b3ad9f;
-  --penna: #2245a8;
+  --penna: #002996; /* la scritta lo usa all'80%: sulla carta #3354aa, più scuro dove i tratti si incrociano */
   --filetto: #8f897d; /* bordo dei campi del modulo: 3,5:1 sulla carta, il minimo per vederli è 3:1 */
 
   /* Scala di Tufte CSS: 1.1, 1.4, 1.7, 2.2, 3.2 rem, più le misure da titolo */
@@ -585,10 +577,10 @@ html:not(.js) .campo textarea:user-invalid {
   font-size: var(--motto);
   line-height: 0.92;
   letter-spacing: -0.012em;
-  /* il fondo del blocco coincide con l'ultima linea di base della nota a mano:
-     la prima riga parte sotto i piedi del segno d'inserimento (0.33em sotto la linea di base),
-     due righe di grafia (corpo 0.46em, interlinea 1.12) */
-  padding-bottom: 0.84em;
+  /* il fondo del blocco (e il piede della foto) coincide col punto più basso della nota a mano:
+     l'inchiostro più basso sta 256.2 unità sotto la cima del disegno;
+     0.168em = le due righe del motto (1.84em) meno la linea di base di «racconti brevi» (1.672em, misurata) */
+  padding-bottom: calc(var(--nota-giu) + 256.2 * var(--k) - 0.168em);
 }
 
 .motto-riga {
@@ -605,62 +597,63 @@ html:not(.js) .campo textarea:user-invalid {
   margin-left: -0.02em;
 }
 
-/* Come in una bozza corretta: il segno d'inserimento attaccato a «brevi»,
-   e l'aggiunta scritta a mano subito sotto, allineata a destra sull'asse del segno. */
+/* Come in una bozza corretta: il segno d'inserimento attaccato a «brevi»
+   e l'aggiunta scritta a mano subito sotto, che finisce sotto il segno.
+   Sono la penna di Roberto (src/segno.svg, src/nota-a-mano.svg), ridisegnata tratto per tratto:
+   un'unità del disegno è un pixel della sua foto e vale --k. */
+.motto {
+  --k: 0.0026em;
+  /* dalla linea di base di «racconti brevi» alla cima del disegno della nota */
+  --nota-giu: 0.125em;
+}
+
+/* Le misure in unità del disegno le stampa genera_svg.py (segno largo 170, apice a 97 con la cima
+   della goccia d'inchiostro a 2.8, piede sinistro 93.7 prima dell'apice; nota larga 1498, inchiostro fino a 3.4
+   dal bordo destro): se si rifà il disegno, vanno riprese da lì. La linea di base di «racconti brevi»
+   sta a 1.672em dalla cima del motto (misurata nel browser). */
 .segno-inserimento {
   position: absolute;
-  left: calc(100% + 0.02em);
-  top: 1.597em; /* l'apice tocca la linea di base di «racconti brevi» */
-  width: 0.2em;
-  height: 0.23em;
+  /* la cima dell'apice tocca la linea di base, 0.12em dopo la i */
+  left: calc(100% + 0.12em - 97 * var(--k));
+  top: calc(1.672em - 2.8 * var(--k));
+  width: calc(170 * var(--k));
   line-height: 0;
-}
-
-.segno-inserimento svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.segno-inserimento path {
-  fill: none;
-  stroke: var(--penna);
-  stroke-width: 2.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .nota-a-mano {
   position: absolute;
-  /* le righe finiscono sull'asse del segno (0.12em oltre «brevi») */
-  right: -0.26em;
-  /* l'ultima linea di base cade sul fondo del blocco, cioè sul piede della foto */
-  bottom: -0.409em;
-  width: max-content;
-  font-family: "Mano provvisoria", "ET Book", cursive;
-  font-size: 0.46em;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  word-spacing: -0.12em;
-  color: var(--penna);
-  text-align: right;
-  transform: rotate(-2deg);
-  transform-origin: 50% 100%;
+  /* l'ultimo puntino finisce 0.04em prima del piede sinistro del segno */
+  right: calc(90.3 * var(--k) - 0.08em);
+  top: calc(1.672em + var(--nota-giu));
+  width: calc(1498 * var(--k));
+  line-height: 0;
 }
 
-.nota-scansione {
+.grafia {
   display: block;
-  width: 7em;
+  width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.nota-riga {
-  display: block;
+.grafia path {
+  fill: none;
+  stroke: var(--penna);
+  stroke-width: 17;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* trasparente all'80%: dove un tratto ne incrocia un altro l'inchiostro si somma, come col pennarello */
+  stroke-opacity: 0.8;
 }
 
-/* la prima riga si ferma prima del segno, la seconda finisce sotto di esso */
-.nota-riga:first-child {
-  padding-right: 0.62em;
+/* il testo della nota, per chi non vede la scritta */
+.nota-testo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* La foto occupa l'altezza esatta del blocco del motto, dalla cima delle maiuscole alla nota.
@@ -715,35 +708,19 @@ html:not(.js) .campo textarea:user-invalid {
   color: var(--grafite);
 }
 
-/* Una sola animazione nel sito: l'autore corregge la bozza a penna.
+/* Una sola animazione nel sito: l'autore corregge la bozza a penna, un tratto dopo l'altro
+   (partenza e durata di ogni tratto nelle variabili --t0 e --dt, scritte nel disegno).
    Lo stato finale è quello naturale: se l'animazione non parte, la nota si vede lo stesso. */
 @media (prefers-reduced-motion: no-preference) {
-  .segno-inserimento path {
-    stroke-dasharray: 1;
-    animation: traccia 0.45s 0.7s cubic-bezier(0.5, 0, 0.25, 1) backwards;
-  }
-
-  .nota-riga {
-    animation: scrivi 0.9s cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
-  }
-
-  .nota-riga:nth-child(1) {
-    animation-delay: 1.15s;
-  }
-
-  .nota-riga:nth-child(2) {
-    animation-delay: 1.9s;
+  .grafia path {
+    stroke-dasharray: 1 2;
+    animation: traccia var(--dt) var(--t0) cubic-bezier(0.45, 0.05, 0.35, 1) backwards;
   }
 }
 
 @keyframes traccia {
-  from { stroke-dashoffset: 1; }
+  from { stroke-dashoffset: 1.05; }
   to { stroke-dashoffset: 0; }
-}
-
-@keyframes scrivi {
-  from { clip-path: inset(-40% 100% -40% -10%); }
-  to { clip-path: inset(-40% -10% -40% -10%); }
 }
 
 @media (max-width: 899px) {
@@ -758,7 +735,8 @@ html:not(.js) .campo textarea:user-invalid {
     grid-template-columns: 8rem minmax(0, 1fr);
     gap: 0 1.4rem;
     align-items: end;
-    margin-top: 2.8rem;
+    /* la nota resta col motto: più aria sopra la foto che sotto la frase */
+    margin-top: 4rem;
   }
 
   .ritratto {
@@ -795,13 +773,11 @@ html:not(.js) .campo textarea:user-invalid {
 
   .motto {
     --motto: clamp(2.6rem, 17.6cqi, 7rem);
-    padding-bottom: 0.99em;
   }
 
-  /* su mobile la grafia non scende sotto i 200px di larghezza */
-  .nota-a-mano {
-    right: -0.214em;
-    font-size: 0.56em;
+  .motto {
+    --k: 0.0032em;
+    --nota-giu: 0.225em;
   }
 }
 
