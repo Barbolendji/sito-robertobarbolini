@@ -17,6 +17,8 @@
 /sito/robots.txt
 /sito/sitemap.xml
 /sito/img/caricate/
+# Il file con cui Google Search Console riconosce Diego come proprietario del sito: non va mai tolto.
+!/sito/google602cce989b4135ba.html
 
 __pycache__/
 .DS_Store
